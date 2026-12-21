@@ -286,8 +286,6 @@ main.game{padding-block:16px 120px}
 .splash .logo{justify-content:center;margin-bottom:4px}
 .splash .logo img,.splash .logo svg{height:46px}
 .qh .qhl img{height:30px;width:auto;display:block;margin-bottom:14px}
-.seed{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:14px;flex-wrap:wrap}
-.seed input{font:16px Inter;width:120px;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--navy)}
 </style>
 <section class="splash" id="splash">
   <div class="hero" id="splashHero"></div>
@@ -297,10 +295,8 @@ main.game{padding-block:16px 120px}
     <p>You are the new head of revenue. You have 18 months to grow monthly revenue by 65%, and the revenue from your eight existing clients must not shrink. Your team is three people. Your revenue engine is an empty quay.</p>
     <div class="row">
       <button class="btn primary" id="playBtn">Play · about 20 minutes</button>
-      <button class="btn" id="workshopBtn">Workshop mode</button>
     </div>
     <div id="resumeBox" style="margin-top:14px"></div>
-    <div class="seed" id="seedBox" hidden><label for="seedInput" class="small">Team code: every team with the same code plays the same game</label><input id="seedInput" inputmode="numeric" maxlength="6"><button class="btn primary" id="workshopGo">Start workshop</button></div>
     <p class="small" style="margin-top:22px">All companies and figures are fictional. Your game is saved in this browser only.</p>
   </div>
 </section>
@@ -667,9 +663,9 @@ main.game{padding-block:16px 120px}
         const view = Math.max(x.has('c360'), x.has('health'), x.has('dashboards') * 0.6);
         w.accounts.filter(a => !a.lost).forEach(a => {
           if (a.health >= 65) { a.mrr = Math.round(a.mrr * 1.06); a.health = clamp(a.health - 2); }
-          else if (view < 0.5) { a.mrr = Math.round(a.mrr * 1.06); a.health = clamp(a.health - 9); }
+          else if (view < 0.5) { a.health = clamp(a.health - 9); }   // fragile accounts refuse the rise and resent it
         });
-        return view >= 0.5 ? 'You raised prices only where accounts were healthy. Revenue up, no drama.' : 'Without a reliable health view, fragile accounts got the increase too and pushed back.';
+        return view >= 0.5 ? 'You raised prices only where accounts were healthy. Revenue up, no drama.' : 'Without a reliable health view, fragile accounts got the increase letter too. They refused it and are now unhappy.';
       } },
     { id: 'privacy', from: 'client', title: 'A data request from Cedar\'s legal team',
       body: 'Under our contract we need a full list of the personal data you hold about our staff, within 30 days. — Cedar Financial, Legal',
@@ -836,7 +832,7 @@ main.game{padding-block:16px 120px}
 
   /* ---------- acts ---------- */
   const ACTS = [
-    { n: 1, name: 'Stabilise', from: 1, to: 6, goal: 'Grow monthly revenue 10% to €275K, from new clients, existing ones or both, and keep net revenue retention at 100% or more: the clients you keep must cover any you let go.' },
+    { n: 1, name: 'Hold & grow', from: 1, to: 6, goal: 'Grow monthly revenue 10% to €275K, from new clients, existing ones or both, and keep net revenue retention at 100% or more: the clients you keep must cover any you let go.' },
     { n: 2, name: 'Build', from: 7, to: 12, goal: 'Have at least 6 capabilities live, with technical debt of 2 points or less.' },
     { n: 3, name: 'Scale', from: 13, to: 18, goal: 'Hit the board mandate: the revenue target and net revenue retention of 100% or more.' }
   ];
@@ -1199,8 +1195,8 @@ const pct = n => (n >= 0 ? '+' : '−') + Math.abs(Math.round(n * 100)) + '%';
 
 /* ---------- Quiet Harbor settings ----------
    logo: paste the official logo as an SVG string or an image data URL to replace the text wordmark.
-   ctaUrl / contact: the booking link and contact line shown on the results screen. */
-const QH = { logo: QH_LOGO, logoWhite: QH_LOGO_WHITE, mark: QH_MARK, ctaUrl: '', ctaLabel: 'Book a revenue engine review', contact: '' };
+   */
+const QH = { logo: QH_LOGO, logoWhite: QH_LOGO_WHITE, mark: QH_MARK };
 const WORKSTREAMS = {
   retention: { t: 'Customer lifecycle and retention', d: 'One view of every client across sales, service and renewals, so risk is visible a quarter before the renewal date.' },
   growth: { t: 'Pipeline and expansion', d: 'Qualification, scoring and signals that turn good-fit prospects and healthy accounts into revenue.' },
@@ -1219,7 +1215,6 @@ const PEOPLE = {
   client: { n: 'Client email', r: 'External', a: '@', c: '#d9472f' },
   vendor: { n: 'Brightscore AI', r: 'Vendor', a: 'BS', c: '#5a6f89' }
 };
-const DISCUSS = ['Which client did you decide not to touch this quarter, and why?', 'What would have to be true for automation to pay back faster than a new hire?', 'Which capability did you choose for the board, and which for the team?', 'Is your growth coming from new logos or from existing clients? Which is cheaper?', 'Which of your decisions would be hardest to reverse?', 'What would you do differently with the same team code?'];
 const TIER_ORDER = { 1: ['discovery', 'process', 'clean', 'playbooks'], 2: ['definitions', 'renewals', 'scoring', 'integrations', 'adoption'], 3: ['dashboards', 'c360', 'automation', 'signals'], 4: ['health', 'ai', 'plays'], 5: ['agents'] };
 const TIER_NAME = { 1: 'Foundations', 2: 'Operating model', 3: 'Platform', 4: 'Intelligence', 5: 'Autonomy' };
 
@@ -1455,7 +1450,7 @@ function mailBody(m) {
     let h = head + `<p>${esc(e.body)}</p>`;
     if (m.choice === undefined && m.m === S.m && !S.over) h += `<div class="opts">${e.options.map((o, i) => `<button class="opt" data-ev="${i}">${o.cost ? `<span class="tag">${esc(o.cost)}</span>` : ''}<b>${esc(o.label)}</b><span class="small">${esc(o.desc)}</span></button>`).join('')}</div>`;
     else if (m.choice !== undefined) h += `<div class="outcome"><b>${m.avoided ? 'Handled by your revenue engine' : 'You replied: ' + esc(e.options[m.choice].label)}</b><br>${esc(m.result || '')}</div>`;
-    if (ui.advisor || S.mode === 'workshop' || m.choice !== undefined) h += `<div class="advisor">${markImg()}<div><b>Quiet Harbor advisor</b><br>${esc(e.tip)}</div></div>`;
+    if (ui.advisor || m.choice !== undefined) h += `<div class="advisor">${markImg()}<div><b>Quiet Harbor advisor</b><br>${esc(e.tip)}</div></div>`;
     else if (m.m === S.m) h += `<button class="btn" data-advisor="1" style="margin-top:12px">Ask the Quiet Harbor advisor</button>`;
     return h;
   }
@@ -1574,7 +1569,7 @@ function actBar() {
 function actIntro(n) {
   const a = R.ACTS[n - 1];
   S.actSeen = S.actSeen || []; S.actSeen.push(n);
-  const intro = { 1: 'Eight clients, three people and an empty quay. Before you grow anything, stop the leaks: keep every client and hold revenue.', 2: 'The fires are under control. Now build the engine that lets a small team handle more clients than it could by hand.', 3: 'Your engine is running. Turn it into growth: expand healthy clients, win new ones and hit the board mandate.' }[n];
+  const intro = { 1: 'Eight clients, three people and an empty quay. Hold the base and start growing: revenue up 10%, and the clients you keep must earn back any you let go.', 2: 'The fires are under control. Now build the engine that lets a small team handle more clients than it could by hand.', 3: 'Your engine is running. Turn it into growth: expand healthy clients, win new ones and hit the board mandate.' }[n];
   openModal(`<div class="label">Act ${n} of 3 · months ${a.from}–${a.to}</div><h2>${esc(a.name)}</h2><p>${esc(intro)}</p><div class="note"><b>Goal for this act</b><br>${esc(a.goal)}</div><p class="small">You get a grade at the end of the act. Grades don't end the game; the board mandate does.</p><button class="btn primary" id="closeModal">${n === 1 ? 'Start month 1' : 'Continue'}</button>`);
 }
 function maybeActIntro() {
@@ -1640,7 +1635,8 @@ function monthCard() {
 function accountForecast(a) {
   if (R.eff(S, 'health') <= 0 && R.eff(S, 'c360') <= 0) return '<span class="small">No early warning yet. Customer 360 and health scoring add risk forecasts.</span>';
   if (a.health >= 60) return '<span class="pill good">Forecast: safe for now</span>';
-  const ms = Math.max(1, Math.round(a.health / 3.5));
+  const f = R.forecast(S).health[a.id]; const ms = f ? f.months : Math.max(1, Math.round(a.health / 3.5));
+  if (ms > 12) return '<span class="pill good">Forecast: safe for now</span>';
   return `<span class="pill ${ms <= 4 ? 'bad' : 'warn'}">Forecast: lost in about ${ms} month${ms > 1 ? 's' : ''} if untouched</span>`;
 }
 function spark(vals) {
@@ -1749,7 +1745,7 @@ function help() {
     <div class="head good"><i></i><div><b>Boats on the horizon are prospects.</b> Four moves take one from spotted to signed, if the close works. Leave one for two months and it goes cold.</div></div>
     <div class="head build"><i></i><div><b>The quay is your revenue engine.</b> Open the tree, pick a capability whose prerequisites you have, and choose who builds it. You cannot afford the whole tree.</div></div>
     <div class="head debt"><i></i><div><b>Who builds it matters.</b> In-house is cheapest but takes your people's time. Code-only outsourcing is fast and cheap but leaves technical debt, which compounds into weaker capabilities, higher running costs and incidents. Quiet Harbor costs more up front, needs none of your team's moves and removes debt.</div></div>
-    <div class="head build"><i></i><div><b>Three acts:</b> Stabilise (months 1–6), Build (7–12) and Scale (13–18), each with its own goal and grade.</div></div>
+    <div class="head build"><i></i><div><b>Three acts:</b> Hold &amp; grow (months 1–6), Build (7–12) and Scale (13–18), each with its own goal and grade.</div></div>
     <div class="head synergy"><i></i><div><b>Synergies:</b> some capabilities are stronger together. Complete a set in the tree to unlock a bonus.</div></div>
     <div class="head bad"><i></i><div><b>Brightline</b>, a competitor, arrives in month 3. Each month it courts your weakest client and can steal deals nobody is working on.</div></div>
     <div class="head bad"><i></i><div><b>Early warnings</b> appear at the top of the screen when a client is about to leave, the budget is heading below −€15K, or a board review is close and you are near the dismissal line. Critical risks ask for confirmation before you end the month.</div></div>
@@ -1771,7 +1767,6 @@ function monthReport(rep) {
     <div class="big"><div><span class="small">Monthly revenue</span><b>${k(rep.after)}</b><span class="small">${Math.abs(d) < 500 ? 'no change' : (d > 0 ? '+' : '−') + k(Math.abs(d)) + ' this month'}</span></div><div><span class="small">Without an engine</span><b style="color:var(--ghost)">${k(rep.ghostAfter)}</b><span class="small">same moves</span></div><div><span class="small">Net revenue retention</span><b>${Math.round(R.nrr(S.world) * 100)}%</b><span class="small">target ${Math.round(S.cfg.nrrTarget * 100)}% · ${R.kept(S.world)}/8 clients</span></div></div>
     <div class="heads">${rep.headlines.length ? rep.headlines.map(x => `<div class="head ${x.kind}"><i></i><div>${esc(x.text)}</div></div>`).join('') : '<div class="head"><i></i><div>A quiet month. Ships kept drifting a little.</div></div>'}</div>
     <p class="small">Budget: +${k(f.inflow)} in${f.run ? `, −${k(f.run)} engine running cost` : ''}${f.payroll ? `, −${k(f.payroll)} payroll` : ''}${f.loan ? `, −${k(f.loan)} board repayment` : ''}${f.bonus ? `, +${k(f.bonus)} board bonus for trusted forecasts` : ''}.</p>${extra}
-    ${S.mode === 'workshop' && rep.m % 3 === 0 && rep.board !== 'fired' ? `<div class="advisor"><div><b>Discuss</b><br>${esc(DISCUSS[(rep.m / 3 - 1) % DISCUSS.length])}</div></div>` : ''}
     <div class="row" style="margin-top:16px"><button class="btn primary" id="closeModal">${S.over ? 'See your results' : `Plan month ${S.m}`}</button>${review ? `<button class="btn" id="readReview">New email from Alex Morgan</button>` : ''}${clientMail.length ? `<button class="btn" id="readClient" data-id="${clientMail[0].id}">New email from ${esc(clientMail[0].who.n)}</button>` : ''}</div>`);
 }
 
@@ -1786,7 +1781,6 @@ function finalScreen() {
   ui.whatifs = S.over && S.decisions && S.decisions.length ? R.whatIfs(S) : [];
   ui.wiSel = ui.whatifs.length ? ui.whatifs[0].id : null;
   const share = `I played Revenue Lab by Quiet Harbor: ${pct(r.growth)} revenue in ${months()} months, ${Math.round(r.nrr * 100)}% net revenue retention, ${r.live.length} of ${R.CAPS.length} capabilities built. Result: ${r.arche.name}.`;
-  const cta = QH.ctaUrl ? `<a class="btn primary" href="${esc(QH.ctaUrl)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">${esc(QH.ctaLabel)}</a>` : `<span class="pill warn">Booking link not set yet</span>`;
   $('final').innerHTML = `
   <div class="hero"><div>
     <div class="label">${r.met ? 'Board mandate met' : r.fired ? 'Dismissed after month ' + (S.m - 1) : 'Board mandate missed'}</div>
@@ -1806,12 +1800,10 @@ function finalScreen() {
   <section class="qh"><div class="qhl">${logoHtml(true)}</div><div class="label">What Quiet Harbor would look at first</div>
     <h2>Your gaps are ${esc(r.gaps[0].label.toLowerCase())} and ${esc(r.gaps[1].label.toLowerCase())}</h2>
     <p>In the game these held your company back. In a real business they show up as missed renewals, a pipeline nobody trusts and a team that is busy but not getting ahead. Quiet Harbor does not sell developer hours: we run the whole path from business analysis and target design to integrations, launch, measurement and further optimisation.</p>
-    <div class="ws">${r.gaps.map(g => `<div><b>${esc(WORKSTREAMS[g.id].t)}</b><p class="small" style="margin:.4em 0 0">${esc(WORKSTREAMS[g.id].d)}</p></div>`).join('')}</div>
-    <div class="row">${cta}${QH.contact ? `<span>${esc(QH.contact)}</span>` : ''}</div></section>
-  ${S.mode === 'workshop' ? `<section class="card" style="margin-top:22px"><h3>Facilitator debrief · team code ${S.seed}</h3><p class="small">Compare teams that played the same code: which three decisions mattered most, and what does the grey line say about them?</p><div class="timeline">${S.log.map(l => `<div><b>M${l.m}</b><span>${esc(l.t)}${l.headlines.length ? ' ' + esc(l.headlines.join(' ')) : ''}</span></div>`).join('')}</div></section>` : ''}
+    <div class="ws">${r.gaps.map(g => `<div><b>${esc(WORKSTREAMS[g.id].t)}</b><p class="small" style="margin:.4em 0 0">${esc(WORKSTREAMS[g.id].d)}</p></div>`).join('')}</div></section>
   <p class="small" style="margin-top:22px">Revenue Lab is a simplified simulation. All companies, figures and outcomes are fictional and are not forecasts or Quiet Harbor client results.</p>`;
   requestAnimationFrame(drawFinalChart);
-  $('againBtn').onclick = () => startGame(S.mode, S.mode === 'workshop' ? S.seed : undefined, S.mode !== 'workshop');
+  $('againBtn').onclick = () => startGame(S.mode, undefined, true);
   $('sameBtn').onclick = () => startGame(S.mode, S.seed);
   $('copyBtn').onclick = () => navigator.clipboard.writeText(share).then(() => $('copyMsg').textContent = 'Copied. Paste it wherever you like.', () => $('copyMsg').textContent = share);
 }
@@ -1892,8 +1884,6 @@ document.addEventListener('click', e => {
   }
   if (t.id === 'helpBtn') return help();
   if (t.id === 'playBtn') return startGame('quick');
-  if (t.id === 'workshopBtn') { $('seedBox').hidden = false; $('seedInput').value = $('seedInput').value || String(Math.floor(Math.random() * 9000) + 1000); $('seedInput').focus(); return; }
-  if (t.id === 'workshopGo') return startGame('workshop', +($('seedInput').value.replace(/\D/g, '') || 1));
   if (t.id === 'resumeBtn') return show('game');
 });
 $('clientOverlay').addEventListener('click', e => { if (e.target.id === 'clientOverlay') { closeClient(); render(); } });
