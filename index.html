@@ -872,7 +872,7 @@ main.game{padding-block:16px 120px}
     if (s.eventChoice !== null || !s.eventId) return false;
     const e = EVENT[s.eventId];
     const roll = hrand(s.seed, s.m, 'ev');
-    s.eventChoice = choice;
+    s.eventChoice = choice; s.monthActs.push('ev|' + choice);
     const opt = e.options[choice];
     if (opt.crew && !s.eventAvoided) s.crewPenalty += opt.crew;
     s.eventText = e.resolve(s.world, choice, { has: id => eff(s, id), ghost: false, s, roll, avoided: s.eventAvoided });
@@ -1114,15 +1114,25 @@ main.game{padding-block:16px 120px}
     const queue = [];
     for (const d of orig.decisions) {
       if (s.over) break;
-      d.acts.forEach(a => a.startsWith('reply|') ? replyClient(s, a.split('|')[1], a.split('|')[2]) : a.startsWith('pin|') ? setPin(s, a.slice(4), true) : a.startsWith('unpin|') ? setPin(s, a.slice(6), false) : a === 'hire' ? hire(s) : a === 'loan' ? takeLoan(s) : a === 'release' ? releaseHire(s) : null);
-      if (s.eventChoice === null) chooseEvent(s, d.ev === null || d.ev === undefined || d.ev < 0 ? 1 : d.ev);
+      for (const a of d.acts) {
+        if (a.startsWith('ev|')) { if (s.eventChoice === null) chooseEvent(s, +a.slice(3)); }
+        else if (a.startsWith('reply|')) replyClient(s, a.split('|')[1], a.split('|')[2]);
+        else if (a.startsWith('pin|')) setPin(s, a.slice(4), true);
+        else if (a.startsWith('unpin|')) setPin(s, a.slice(6), false);
+        else if (a === 'hire') hire(s); else if (a === 'loan') takeLoan(s); else if (a === 'release') releaseHire(s);
+      }
+      if (s.eventChoice === null) chooseEvent(s, d.ev === null || d.ev === undefined || d.ev < 0 ? 1 : d.ev);   // saves from before v4.7.5
+      const tryBuild = () => {
+        if (s.moves.some(x => x.kind === 'build')) return;
+        const i = queue.findIndex(b => canBuild(s, b.cap).ok && modelOk(b.cap, b.model) && s.cash - committed(s) >= buildCost(s, b.cap, b.model) && movesLeft(s) >= MODELS[b.model].startMoves);
+        if (i >= 0) { const b = queue.splice(i, 1)[0]; s.moves.push({ kind: 'build', cap: b.cap, model: b.model }); }
+      };
       for (const mv of d.moves) {
-        if (mv.kind === 'build') queue.push({ cap: mv.cap, model: pick(mv) });
+        if (mv.kind === 'build') { queue.push({ cap: mv.cap, model: pick(mv) }); tryBuild(); }
         else if (mv.kind === 'paydown') { if (s.debt > 0) s.moves.push({ kind: 'paydown' }); }
         else s.moves.push(Object.assign({}, mv));
       }
-      const i = queue.findIndex(b => canBuild(s, b.cap).ok && s.cash - committed(s) >= buildCost(s, b.cap, b.model));
-      if (i >= 0) { const b = queue.splice(i, 1)[0]; s.moves.push({ kind: 'build', cap: b.cap, model: b.model }); }
+      tryBuild();
       // team time freed by the changed decision goes to the weakest client nobody is working on
       const spare = movesLeft(s) - (d.left || 0);
       for (let n = 0; n < spare; n++) {
@@ -1493,7 +1503,7 @@ function renderMail() {
   $('mread').scrollTop = 0;
   updateInboxBadge(); save();
 }
-function closeMail() { $('mailOverlay').hidden = true; if (ui.screen === 'game') render(); }
+function closeMail() { $('mailOverlay').hidden = true; if (ui.screen === 'game') { render(); if ($('modal').hidden) { maybeActIntro(); coach(); } } }
 function updateInboxBadge() { if (!S) return; const n = S.mail.filter(m => !m.read).length; $('inboxBtn').innerHTML = 'Inbox' + (n ? `<b>${n}</b>` : ''); }
 
 /* ---------- tree ---------- */
@@ -1731,7 +1741,7 @@ function chart(svg, hist, alt) {
     Array.from({ length: M / 3 + 1 }, (_, i) => `<text x="${X(i * 3)}" y="${h - 6}" text-anchor="middle" font-size="12" fill="#5a6f89">${i ? 'M' + i * 3 : 'Start'}</text>`).join('') +
     `<line x1="${pad.l}" x2="${w - pad.r}" y1="${Y(target())}" y2="${Y(target())}" stroke="#d9472f" stroke-width="2" stroke-dasharray="6 5"/>
     <path d="${line('ghost')}" fill="none" stroke="#8c9bb0" stroke-width="2.5" stroke-dasharray="3 4"/>
-    ${alt ? `<path d="${alt.map((p, i) => `${i ? 'L' : 'M'}${X(p.m).toFixed(1)},${Y(p.mrr).toFixed(1)}`).join('')}" fill="none" stroke="#2fb3a6" stroke-width="3.5" stroke-dasharray="8 5"/><text x="${Math.min(X(alt[alt.length - 1].m) + 8, w - 52)}" y="${Y(alt[alt.length - 1].mrr) - 10}" font-size="13" fill="#1d8a80" font-weight="700">${k(alt[alt.length - 1].mrr)}</text>` : ''}
+    ${alt ? `<path d="${alt.map((p, i) => `${i ? 'L' : 'M'}${X(p.m).toFixed(1)},${Y(p.mrr).toFixed(1)}`).join('')}" fill="none" stroke="#2fb3a6" stroke-width="3.5" stroke-dasharray="8 5"/><text x="${Math.min(X(alt[alt.length - 1].m) + 8, w - 52)}" y="${Math.abs(Y(alt[alt.length - 1].mrr) - Y(last.mrr)) < 18 ? Y(alt[alt.length - 1].mrr) + (alt[alt.length - 1].mrr <= last.mrr ? 22 : -26) : Y(alt[alt.length - 1].mrr) - 10}" font-size="13" fill="#1d8a80" font-weight="700">${k(alt[alt.length - 1].mrr)}</text>` : ''}
     <path d="${line('mrr')}" fill="none" stroke="#0a78b8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
     <circle cx="${X(last.m)}" cy="${Y(last.mrr)}" r="6" fill="#0a78b8"/>
     ${hist.length > 1 ? `<text x="${Math.min(X(last.m) + 8, w - 52)}" y="${Y(last.mrr) - 10}" font-size="13" fill="#0c2340" font-weight="700">${k(last.mrr)}</text><text x="${Math.min(X(last.m) + 8, w - 52)}" y="${Y(last.ghost) + 18}" font-size="13" fill="#5a6f89">${k(last.ghost)}</text>` : ''}`;
