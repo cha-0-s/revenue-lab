@@ -836,13 +836,13 @@ main.game{padding-block:16px 120px}
 
   /* ---------- acts ---------- */
   const ACTS = [
-    { n: 1, name: 'Stabilise', from: 1, to: 6, goal: 'Hold monthly revenue at €250K or more, and lose no client: none may fall below health 25.' },
+    { n: 1, name: 'Stabilise', from: 1, to: 6, goal: 'Hold monthly revenue at €250K or more, and keep net revenue retention at 100% or more: grow the clients you keep enough to cover any you let go.' },
     { n: 2, name: 'Build', from: 7, to: 12, goal: 'Have at least 6 capabilities live, with technical debt of 2 points or less.' },
     { n: 3, name: 'Scale', from: 13, to: 18, goal: 'Hit the board mandate: the revenue target and net revenue retention of 100% or more.' }
   ];
   const actFor = m => ACTS.find(a => m >= a.from && m <= a.to) || ACTS[2];
   function actChecks(s, n) {
-    if (n === 1) return [{ t: 'Revenue at least €250K', ok: mrr(s.world) >= START_MRR }, { t: 'No client below health 25', ok: s.world.accounts.every(a => a.lost ? !a.orig || false : a.health >= 25) && kept(s.world) === 8 }];
+    if (n === 1) return [{ t: 'Revenue at least €250K', ok: mrr(s.world) >= START_MRR }, { t: 'Net revenue retention 100%+', ok: nrr(s.world) >= 1 }];
     if (n === 2) return [{ t: '6+ capabilities live', ok: liveCaps(s).length >= 6 }, { t: 'Tech debt 2 or less', ok: s.debt <= 2 }];
     return [{ t: `Revenue at least €${Math.round(START_MRR * (1 + s.cfg.growthTarget) / 1000)}K`, ok: mrr(s.world) >= START_MRR * (1 + s.cfg.growthTarget) }, { t: `Net revenue retention ${Math.round(s.cfg.nrrTarget * 100)}%+`, ok: nrr(s.world) >= s.cfg.nrrTarget }];
   }
