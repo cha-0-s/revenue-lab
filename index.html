@@ -758,6 +758,9 @@ main.game{padding-block:16px 120px}
     if (ghost) return s.cfg.coverage;
     return s.cfg.coverage + syn(s, 'handsfree') + eff(s, 'process') + eff(s, 'integrations') + 2 * eff(s, 'c360') + eff(s, 'automation') + 2 * eff(s, 'agents') + 0.5 * eff(s, 'clean');
   }
+  // Who the team covers: pinned clients first, then the rest by revenue. With no pins this is simply the biggest clients.
+  const coverOrder = (s, w) => { const pins = s.pins || []; return w.accounts.filter(a => !a.lost).sort((a, b) => (pins.includes(b.id) - pins.includes(a.id)) || (b.mrr - a.mrr)); };
+  const pinLimit = s => Math.max(1, Math.floor(coverage(s, false) + 1e-9));
   const driftCut = s => 0.25 * eff(s, 'clean') + 0.2 * eff(s, 'definitions') + 0.3 * eff(s, 'integrations') + 0.35 * eff(s, 'c360') + 0.15 * eff(s, 'process');
 
   function driftAmount(s, a, i, cov, cut, renew, hs, touched, rivalT, shield) {
@@ -782,12 +785,13 @@ main.game{padding-block:16px 120px}
     const cash = Math.round(s.cash - committed(s) + inflow - run - payroll - loanPay + bonus);
     const cov = coverage(s, false), cut = driftCut(s), renew = eff(s, 'renewals'), hs = eff(s, 'health'), ai = eff(s, 'ai'), sh = shieldOf(s, false), rt = s.rival && s.rival.target;
     const health = {};
-    s.world.accounts.filter(a => !a.lost).sort((a, b) => b.mrr - a.mrr).forEach((a, i) => {
+    coverOrder(s, s.world).forEach((a, i) => {
       const mv = s.moves.find(m => m.kind === 'account' && m.id === a.id);
       const gain = !mv ? 0 : mv.play === 'nurture' ? (9 + 2 * eff(s, 'c360') + 1.5 * eff(s, 'playbooks')) * (1 + 0.3 * ai) : mv.play === 'rescue' ? 18 * (1 + 0.3 * ai) : 0;
       const rv = a.id === rt && a.health < 45;
       const d = driftAmount(s, a, i, cov, cut, renew, hs, !!mv, rv, sh);
-      health[a.id] = { next: clamp(a.health + gain - d), drift: d, months: Math.max(1, Math.ceil(a.health / Math.max(0.5, driftAmount(s, a, i, cov, cut, renew, hs, false, rv, sh)))) };
+      const base = driftAmount(s, a, i, cov, cut, renew, hs, false, rv, sh);
+      health[a.id] = { next: clamp(a.health + gain - d), drift: d, base, cs: clamp(cov - i, 0, 1), pinned: (s.pins || []).includes(a.id), months: Math.max(1, Math.ceil(a.health / Math.max(0.5, base))) };
     });
     return { cash, inflow: Math.round(inflow), run: Math.round(run), payroll, loanPay, health };
   }
@@ -926,6 +930,16 @@ main.game{padding-block:16px 120px}
     s.monthActs.push('reply|' + mailId + '|' + choice);
     return null;
   }
+  function setPin(s, id, on) {
+    if (s.over) return 'The game is over';
+    const pins = (s.pins = (s.pins || []).filter(x => acc(s.world, x)));
+    if (!acc(s.world, id)) return 'This client has left';
+    if (on === pins.includes(id)) return null;
+    if (on && pins.length >= pinLimit(s)) return `Your team can cover ${pinLimit(s)} client${pinLimit(s) > 1 ? 's' : ''} properly. Release one first.`;
+    if (on) pins.push(id); else pins.splice(pins.indexOf(id), 1);
+    s.monthActs.push((on ? 'pin|' : 'unpin|') + id);
+    return null;
+  }
   function releaseHire(s) { if (!s.hires) return 'No hires to let go'; s.hires--; s.monthActs.push('release'); (s.hireAt || []).pop(); s.log.push({ m: s.m, t: 'Let an account manager go.' }); return null; }
   function hire(s) { if (s.hires >= 2) return 'Two hires is the limit'; s.hires++; s.monthActs.push('hire'); (s.hireAt = s.hireAt || []).push(s.m + 2); s.log.push({ m: s.m, t: `Hired an account manager: €${s.cfg.hireCost / 1000}K a month, productive from month ${s.m + 2}.` }); return null; }
   function takeLoan(s) {
@@ -1002,7 +1016,7 @@ main.game{padding-block:16px 120px}
     const drift = (w, ghost) => {
       const cov = coverage(s, ghost), cut = ghost ? 0 : driftCut(s);
       const renew = ghost ? 0 : eff(s, 'renewals'), hs = ghost ? 0 : eff(s, 'health'), plays = ghost ? 0 : eff(s, 'plays'), sig = ghost ? 0 : eff(s, 'signals');
-      const active = w.accounts.filter(a => !a.lost).sort((a, b) => b.mrr - a.mrr);
+      const active = coverOrder(s, w);
       const rt = s.rival ? (ghost ? s.rival.gtarget : s.rival.target) : null, sh = shieldOf(s, ghost), fly = ghost ? 1 : 1 + 0.5 * syn(s, 'flywheel');
       active.forEach((a, i) => {
         const d = driftAmount(s, a, i, cov, cut, renew, hs, a.touched === s.m, a.id === rt && a.health < 45, sh);
@@ -1100,7 +1114,7 @@ main.game{padding-block:16px 120px}
     const queue = [];
     for (const d of orig.decisions) {
       if (s.over) break;
-      d.acts.forEach(a => a.startsWith('reply|') ? replyClient(s, a.split('|')[1], a.split('|')[2]) : a === 'hire' ? hire(s) : a === 'loan' ? takeLoan(s) : releaseHire(s));
+      d.acts.forEach(a => a.startsWith('reply|') ? replyClient(s, a.split('|')[1], a.split('|')[2]) : a.startsWith('pin|') ? setPin(s, a.slice(4), true) : a.startsWith('unpin|') ? setPin(s, a.slice(6), false) : a === 'hire' ? hire(s) : a === 'loan' ? takeLoan(s) : a === 'release' ? releaseHire(s) : null);
       if (s.eventChoice === null) chooseEvent(s, d.ev === null || d.ev === undefined || d.ev < 0 ? 1 : d.ev);
       for (const mv of d.moves) {
         if (mv.kind === 'build') queue.push({ cap: mv.cap, model: pick(mv) });
@@ -1173,7 +1187,7 @@ main.game{padding-block:16px 120px}
     forecast, risks, CASH_LIMIT, releaseHire, replyClient, REPLY,
     DEBT, incidentChance, busyBuilds, moveCost,
     newGame, chooseEvent, addMove, removeMove, moveOptions, canBuild, modelOk, buildCost, buildTime, runCost, endMonth, crewTotal, movesLeft,
-    coverage, eff, capLive, liveCaps, mrr, kept, result, ceoNote, hire, takeLoan, committed, closeChance, clamp };
+    coverage, coverOrder, pinLimit, setPin, eff, capLive, liveCaps, mrr, kept, result, ceoNote, hire, takeLoan, committed, closeChance, clamp };
   if (typeof module !== 'undefined' && module.exports) module.exports = RL; else root.RL = RL;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -1327,6 +1341,7 @@ function shipSvg(a, i) {
     <rect x="-26" y="-44" width="40" height="22" fill="#fff"/><rect x="2" y="-44" width="12" height="22" fill="#dfe6ef"/>
     <rect x="-20" y="-38" width="7" height="7" fill="#163a66"/><rect x="-8" y="-38" width="7" height="7" fill="#163a66"/>
     <rect x="22" y="-78" width="3" height="56" fill="#5b4a37"/><path d="M25 -78 l24 7 l-24 7Z" fill="${healthColor(a.health)}"/>
+    ${((ui.cover || {})[a.id] || {}).cs >= 0.5 ? `<circle cx="-42" cy="-30" r="9" fill="#2fb3a6" stroke="#fff" stroke-width="2.5"/>${ui.cover[a.id].pinned ? '<circle cx="-42" cy="-30" r="3" fill="#fff"/>' : ''}` : ''}
     ${planned ? `<circle cx="-30" cy="-60" r="13" fill="#0a78b8"/><path d="M-36 -60 l4 5 l9 -10" stroke="#fff" stroke-width="3" fill="none"/>` : ''}
     <text x="0" y="22" text-anchor="middle" font-size="${Math.round(15 / s)}">${esc(a.name.split(' ')[0])}</text>
     </g></g>`;
@@ -1425,7 +1440,7 @@ function mailBody(m) {
   if (m.id === 'b-cfo') return head + `<p>Hi,</p><p>Before you start approving projects, here is what the business can actually afford.</p>
     <div class="tiles"><div><b>${k(R.START_MRR)}</b><span class="small">monthly revenue</span></div><div><b>${k(S.cfg.startCash)}</b><span class="small">growth budget today</span></div><div><b>${Math.round(S.cfg.inflowRate * 1000) / 10}%</b><span class="small">of monthly revenue added to the budget every month (${k(S.cfg.inflowRate * R.START_MRR)} now)</span></div></div>
     <table class="mtable"><thead><tr><th>Client</th><th>Sector</th><th class="n">Health</th><th class="n">Monthly revenue</th></tr></thead><tbody>${R.ACCOUNTS.map(a => `<tr><td>${esc(a.name)}</td><td>${esc(a.sector)}</td><td class="n">${a.health}</td><td class="n">${k(a.mrr)}</td></tr>`).join('')}<tr><td><b>Total</b></td><td></td><td></td><td class="n"><b>${k(R.START_MRR)}</b></td></tr></tbody></table>
-    <p><b>What costs money.</b> Engine projects are paid up front and then have a monthly running cost. A new account manager costs ${k(S.cfg.hireCost)} a month and is productive after two months. The board will invest ${k(S.cfg.loan.amount)} once, repaid at ${k(S.cfg.loan.payment)} a month for ${S.cfg.loan.months} months. If the budget closes a month below −€15K, the board issues a formal warning; two months in a row and you are out. I will flag it before that happens.</p><p>Every client loses health each month. The team can only look after three accounts properly by hand; the rest drift faster. Health below zero means the client leaves.</p><p>Elena</p>`;
+    <p><b>What costs money.</b> Engine projects are paid up front and then have a monthly running cost. A new account manager costs ${k(S.cfg.hireCost)} a month and is productive after two months. The board will invest ${k(S.cfg.loan.amount)} once, repaid at ${k(S.cfg.loan.payment)} a month for ${S.cfg.loan.months} months. If the budget closes a month below −€15K, the board issues a formal warning; two months in a row and you are out. I will flag it before that happens.</p><p>Every client loses health each month. Your team can look after three clients properly by hand, and by default that is our <b>three biggest by revenue</b>. Covered clients decline slowly; the rest decline about four to five times faster. You can choose who the team covers on each client's card. Health below zero means the client leaves.</p><p>Elena</p>`;
   if (m.id === 'b-cto') return head + `<p>Hi,</p><p>The revenue engine is a technology tree: <b>${R.CAPS.length} capabilities in five tiers</b>, from foundations to AI agents. Four are open today; everything else needs something underneath it. At list price the whole tree costs <b>${k(R.TREE_COST)}</b>. We will not afford all of it in 18 months, so choose a path.</p>
     <table class="mtable"><thead><tr><th>Tier</th><th>Examples</th></tr></thead><tbody>${[1, 2, 3, 4, 5].map(t => `<tr><td>${TIER_NAME[t]}</td><td>${TIER_ORDER[t].map(id => esc(R.CAP[id].short)).join(', ')}</td></tr>`).join('')}</tbody></table>
     <p><b>Who builds it</b> is your call for every project:</p>
@@ -1564,7 +1579,7 @@ function actBar() {
   const a = R.actFor(Math.min(S.m, months())), checks = R.actChecks(S, a.n);
   $('actBar').innerHTML = `<b style="font-family:Sora">Act ${a.n} · ${esc(a.name)}</b><span style="color:#c9d8ec">months ${a.from}–${a.to}</span>${checks.map(c => `<span class="chk ${c.ok ? 'ok' : ''}">${c.ok ? '✓' : '○'} ${esc(c.t)}</span>`).join('')}`;
   const live = S.world.accounts.filter(x => !x.lost).length;
-  $('teamNote').innerHTML = `Your team: <b>${R.crewTotal(S)} moves</b> this month · covers <b>${Math.round(R.coverage(S))} of ${live}</b> clients`;
+  $('teamNote').innerHTML = `Your team: <b>${R.crewTotal(S)} moves</b> this month · covers <b>${Math.round(R.coverage(S))} of ${live}</b> clients${(S.pins || []).length ? ` (${S.pins.length} pinned)` : ''}`;
 }
 function actIntro(n) {
   const a = R.ACTS[n - 1];
@@ -1632,6 +1647,14 @@ function monthCard() {
     <div class="row" style="margin:6px 0 0;flex-wrap:nowrap">${avatar(mail.from)}<div><h2 style="margin:0">${esc(R.EVENT[mail.event].title)}</h2><span class="small">${esc(who.n)} · ${esc(who.r)}</span></div></div>
     ${mailBody(mail).replace(/^<div class="mailhead">[\s\S]*?<\/div>/, '')}`;
 }
+function coverWord(id) { const c = (ui.cover || {})[id]; if (!c) return ''; return (c.cs >= 1 ? ' · Covered' : c.cs > 0 ? ' · Partly covered' : '') + (c.pinned ? ' (pinned)' : ''); }
+function coverBlock(a) {
+  const c = (ui.cover || {})[a.id]; if (!c || S.over) return '';
+  const pins = (S.pins || []).length, lim = R.pinLimit(S);
+  const head = c.cs >= 1 ? 'Covered by your team' : c.cs > 0 ? 'Partly covered by your team' : 'Not covered by your team';
+  const why = c.pinned ? 'You pinned this client.' : c.cs > 0 ? 'Covered because it is one of your biggest clients by revenue.' : 'Your team is covering bigger or pinned clients.';
+  return `<div class="note" style="margin-top:10px"><b>${head}</b><br><span class="small">${why} Left alone, it loses about ${c.base.toFixed(1)} health a month.</span><div class="row" style="margin-top:8px">${!c.pinned && pins >= lim ? `<button class="btn" disabled>All ${lim} spots pinned · stop pinning another client first</button>` : `<button class="btn" data-pin="${a.id}" data-on="${c.pinned ? 0 : 1}">${c.pinned ? 'Stop pinning' : 'Always cover this client'}</button>`}<span class="small">${pins} of ${lim} pinned. Spots you don't pin go to your biggest clients.</span></div></div>`;
+}
 function accountForecast(a) {
   if (R.eff(S, 'health') <= 0 && R.eff(S, 'c360') <= 0) return '<span class="small">No early warning yet. Customer 360 and health scoring add risk forecasts.</span>';
   if (a.health >= 60) return '<span class="pill good">Forecast: safe for now</span>';
@@ -1657,7 +1680,7 @@ function inspector() {
       ${a.mem && a.mem.length ? `<div class="label">What ${esc(sp.n.split(' ').filter(x => !/^Dr\.?$/.test(x))[0])} remembers</div><ul class="memory">${a.mem.slice(-3).reverse().map(x => `<li>Month ${x.m}: ${esc(x.t)}</li>`).join('')}${S.m - a.touched >= 3 && a.touched < S.m ? `<li>Nothing from you for ${S.m - (a.touched || 0)} months</li>` : ''}</ul>` : `<p class="small">${a.touched ? '' : 'No contact from your team yet.'}</p>`}`;
     if (a.lost) { el.innerHTML = h + `<span class="pill bad">${a.lostTo ? 'Signed with ' + esc(a.lostTo) : 'Lost'} in month ${a.lostM}</span>`; return; }
     h += `<div class="row"><div><div class="label">Monthly revenue</div><b style="font-family:Sora;font-size:22px">${k(a.mrr)}</b></div><div><div class="label">Expansion potential</div><b style="font-family:Sora;font-size:22px">${k(a.potential)}</b></div><div style="margin-left:auto">${spark(a.hist.slice(-12))}</div></div>`;
-    h += `<div class="label" style="margin-top:10px">Health ${Math.round(a.health)}/100 · ${healthWord(a.health)}</div><div class="healthbar"><i style="width:${a.health}%;background:${healthColor(a.health)}"></i></div>${accountForecast(a)}`;
+    h += `<div class="label" style="margin-top:10px">Health ${Math.round(a.health)}/100 · ${healthWord(a.health)}</div><div class="healthbar"><i style="width:${a.health}%;background:${healthColor(a.health)}"></i></div>${accountForecast(a)}` + coverBlock(a);
     const pi = S.moves.findIndex(m => m.kind === 'account' && m.id === a.id);
     if (pi >= 0) h += `<div class="outcome">Planned this month: <b>${PLAY[S.moves[pi].play]}</b> <button class="btn" data-unplan="${pi}" style="margin-left:8px;min-height:36px;padding:4px 12px">Undo</button></div>`;
     else {
@@ -1683,7 +1706,7 @@ function inspector() {
   }
 }
 function fleet() {
-  const rows = S.world.accounts.map(a => { const pl = S.moves.find(m => m.kind === 'account' && m.id === a.id); return `<button class="frow ${ui.sel && ui.sel.id === a.id ? 'on' : ''} ${a.lost ? 'lost' : ''}" data-kind="account" data-id="${a.id}"><span><b>${esc(a.name)}</b>${pl ? ' <span class="pill">' + PLAY[pl.play] + '</span>' : ''}<br><span class="small">${a.lost ? 'Lost' : healthWord(a.health) + ' · ' + Math.round(a.health)}</span></span><span class="healthbar"><i style="width:${a.lost ? 0 : a.health}%;background:${healthColor(a.health)}"></i></span><span class="money">${a.lost ? '—' : k(a.mrr)}</span></button>`; }).join('');
+  const rows = S.world.accounts.map(a => { const pl = S.moves.find(m => m.kind === 'account' && m.id === a.id); return `<button class="frow ${ui.sel && ui.sel.id === a.id ? 'on' : ''} ${a.lost ? 'lost' : ''}" data-kind="account" data-id="${a.id}"><span><b>${esc(a.name)}</b>${pl ? ' <span class="pill">' + PLAY[pl.play] + '</span>' : ''}<br><span class="small">${a.lost ? 'Lost' : healthWord(a.health) + ' · ' + Math.round(a.health) + coverWord(a.id)}</span></span><span class="healthbar"><i style="width:${a.lost ? 0 : a.health}%;background:${healthColor(a.health)}"></i></span><span class="money">${a.lost ? '—' : k(a.mrr)}</span></button>`; }).join('');
   const pros = S.world.prospects.filter(p => p.visible && !p.won).map(p => { const pl = S.moves.find(m => m.kind === 'prospect' && m.id === p.id); return `<button class="frow ${ui.sel && ui.sel.id === p.id ? 'on' : ''}" data-kind="prospect" data-id="${p.id}"><span><b>${esc(p.name)}</b>${pl ? ' <span class="pill">Planned</span>' : ''}<br><span class="small">Prospect · ${esc(R.STAGES[p.stage])}</span></span><span class="small">Fit ${p.fit}</span><span class="money">${k(p.value)}</span></button>`; }).join('');
   $('fleetCard').innerHTML = `<h3>Clients and prospects</h3><p class="small">Tap a client or prospect to see details and act.</p><div class="fleet">${rows}${pros}</div>`;
 }
@@ -1728,6 +1751,7 @@ function lockUI() {
 }
 function render() {
   if (ui.screen !== 'game') return;
+  ui.cover = S.over ? {} : R.forecast(S).health;
   kpis(); drawScene(); actBar(); alertsCard(); monthCard(); lockUI(); engineCard(); if (!$('clientOverlay').hidden) inspector(); fleet(); company(); chart($('chart'), S.history); endbar();
   if (!$('treeOverlay').hidden) renderTree();
   coach();
@@ -1741,7 +1765,7 @@ function help() {
   openModal(`<h2>How to play</h2><div class="heads">
     <div class="head build"><i></i><div><b>Mandate:</b> ${k(target())} monthly revenue by month ${months()} and net revenue retention of at least ${Math.round(S.cfg.nrrTarget * 100)}%: revenue from your 8 original clients, including expansions, must not shrink. Letting a small client go is fine if you grow the others enough. Board reviews at months ${S.cfg.reviewMonths.join(' and ')}.</div></div>
     <div class="head build"><i></i><div><b>Each month:</b> reply to the email, spend your team moves, optionally start one engine project, then end the month.</div></div>
-    <div class="head good"><i></i><div><b>Ships are clients.</b> Nurture keeps them healthy, Expand grows revenue (health 60+), Rescue saves those below 45. Ships beyond your team's coverage drift away faster.</div></div>
+    <div class="head good"><i></i><div><b>Ships are clients.</b> Nurture keeps them healthy, Expand grows revenue (health 60+), Rescue saves those below 45. Your team covers a few clients properly (a teal dot on the ship): by default your biggest by revenue, or the ones you pin on a client's card. Uncovered clients decline about four to five times faster. Process, integrations, Customer 360, automation and agents let the team cover more.</div></div>
     <div class="head good"><i></i><div><b>Boats on the horizon are prospects.</b> Four moves take one from spotted to signed, if the close works. Leave one for two months and it goes cold.</div></div>
     <div class="head build"><i></i><div><b>The quay is your revenue engine.</b> Open the tree, pick a capability whose prerequisites you have, and choose who builds it. You cannot afford the whole tree.</div></div>
     <div class="head debt"><i></i><div><b>Who builds it matters.</b> In-house is cheapest but takes your people's time. Code-only outsourcing is fast and cheap but leaves technical debt, which compounds into weaker capabilities, higher running costs and incidents. Quiet Harbor costs more up front, needs none of your team's moves and removes debt.</div></div>
@@ -1856,6 +1880,7 @@ document.addEventListener('click', e => {
   if (t.dataset.node) { ui.treeSel = t.dataset.node; return renderTree(); }
   if (t.dataset.model) { ui.model = t.dataset.model; return treeDetail(); }
   if (t.id === 'startBuild') { const err = R.addMove(S, { kind: 'build', cap: ui.treeSel, model: ui.model }); if (err) toast(err); renderTree(); return render(); }
+  if (t.dataset.pin) { const err = R.setPin(S, t.dataset.pin, t.dataset.on === '1'); if (err) return toast(err); return render(); }
   if (t.dataset.play) { const err = R.addMove(S, { kind: 'account', id: ui.sel.id, play: t.dataset.play }); if (err) toast(err); else closeClient(); return render(); }
   if (t.dataset.unplan !== undefined) { R.removeMove(S, +t.dataset.unplan); if (!$('treeOverlay').hidden) renderTree(); return render(); }
   if (t.id === 'advance') { const err = R.addMove(S, { kind: 'prospect', id: ui.sel.id }); if (err) toast(err); else closeClient(); return render(); }
