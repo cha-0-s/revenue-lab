@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Revenue Lab</title>
+<meta name="description" content="An 18-month revenue strategy game on the Salesforce stack. Keep your clients, win new ones and build the engine from Sales Cloud to Agentforce. About 6 minutes for a quick play.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Revenue Lab">
+<meta property="og:title" content="Revenue Lab: can you grow revenue 65% in 18 months?">
+<meta property="og:description" content="A strategy game for revenue leaders. Keep your clients, win new ones and build your engine on Salesforce, from Sales Cloud to Agentforce. Quick play: 6 minutes.">
+<meta property="og:url" content="https://cha-0-s.github.io/revenue-lab/">
+<meta property="og:image" content="https://cha-0-s.github.io/revenue-lab/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Revenue Lab is an 18-month turn-based B2B strategy game set in a harbor. The player runs a company's revenue team: answering emails in a realistic inbox, keeping client ships docked, winning prospects from the horizon and researching a Civilization-style technology tree of process, data, automation and AI that appears as buildings on the quay. A ghost line shows what the same decisions would have produced without the engine. Similar to a business tycoon or management sim.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
@@ -291,18 +301,39 @@ main.game{padding-block:16px 120px}
   <div class="hero" id="splashHero"></div>
   <div class="copy">
     <div class="logo qhlogo"></div>
+    <div id="forBox"></div>
     <h1>Revenue Lab</h1>
-    <p>You are the new head of revenue. You have 18 months to grow monthly revenue by 65%, and the revenue from your eight existing clients must not shrink. Your team is three people. Your revenue engine is an empty quay.</p>
+    <p>You are the new head of revenue. You have 18 months to grow monthly revenue by 65%, and the revenue from your eight existing clients must not shrink. Your team is three people. You have Salesforce, and almost nothing built on it: your revenue engine is an empty quay.</p>
     <div class="row">
-      <button class="btn primary" id="playBtn">Play · about 20 minutes</button>
+      <button class="btn primary" id="sprintBtn">Quick play · first 6 months · about 6 min</button>
+      <button class="btn" id="playBtn">Full game · 18 months · about 20 min</button>
     </div>
+    <p class="small" style="margin-top:8px">The quick play is Act 1 of the full game. When it ends you can keep going from where you are.</p>
+    <div id="challengeBox"></div>
     <div id="resumeBox" style="margin-top:14px"></div>
-    <p class="small" style="margin-top:22px">All companies and figures are fictional. Your game is saved in this browser only.</p>
+    <p class="small" style="margin-top:22px">All companies and figures are fictional. Your game is saved in this browser only. We count anonymous plays without cookies or personal data.</p>
   </div>
 </section>
 
 <style>
 .final{padding-block:28px 60px}
+.forlabel{display:inline-block;background:var(--blue2);color:#0a5f93;border-radius:8px;padding:4px 10px;font-weight:700;font-size:14px;margin:8px 0 4px}
+.chall{margin-top:16px;border:1px solid var(--gold);background:#fff8e6;border-radius:14px;padding:14px 16px}
+.things{counter-reset:t;display:grid;gap:12px;margin:10px 0 4px;padding:0;list-style:none}
+.things li{counter-increment:t;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start}
+.things li:before{content:counter(t);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700}
+.things .why{color:var(--mute);font-size:14px}
+.bench{font-weight:600;color:var(--green)}
+.cta{background:var(--navy);color:#fff;border-radius:22px;padding:22px;margin-top:22px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:center}
+@media(max-width:760px){.cta{grid-template-columns:minmax(0,1fr)}}
+.cta h2{color:#fff;font-size:24px;margin-bottom:6px}.cta p{color:#dbe6f5;margin:.3em 0}.cta .label{color:#a9bfdd}
+.cta .btn.primary{background:#60cdfe;color:#0c2340;border-color:#60cdfe}
+.sfmap{display:grid;gap:8px;margin-top:8px}.sfmap div{font-size:14.5px}
+.madeby{display:flex;gap:12px;align-items:center;margin-top:22px;color:var(--mute);font-size:14px}.madeby a{color:var(--blue);font-weight:600}
+#report{display:none}
+@media print{body>*:not(#report){display:none!important}#report{display:block!important;color:#0c2340;font:12pt/1.45 Inter,Arial,sans-serif}#report h1{font-size:24pt;margin:0 0 4pt}#report h2{font-size:14pt;margin:14pt 0 4pt}#report table{border-collapse:collapse;width:100%}#report td,#report th{border-bottom:1px solid #ccd;padding:3pt 6pt;text-align:left;vertical-align:top}#report .rhead{display:flex;justify-content:space-between;border-bottom:2pt solid #0a78b8;padding-bottom:6pt;margin-bottom:10pt}#report .pb{page-break-before:always}@page{margin:16mm}}
+.sfline{font-size:14px;color:var(--mute)}
+.sfbadge{display:inline-block;background:#e3f1fb;color:#0a5f93;border-radius:6px;padding:1px 7px;font-weight:700;font-size:12.5px;margin-right:4px}
 .final .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}
 @media(max-width:900px){.final .hero{grid-template-columns:minmax(0,1fr)}}
 .final h1{font-size:clamp(36px,6vw,52px);margin:6px 0 10px}
@@ -352,72 +383,72 @@ main.game{padding-block:16px 120px}
   /* ---------- technology tree ---------- */
   // tier: column in the tree. light: organisational work (no code-only outsourcing; in-house is fast).
   const CAPS = [
-    { id: 'discovery', tier: 1, light: true, name: 'Discovery & target model', short: 'Discovery', place: 'Chart room', cost: 8000, run: 0, req: [],
+    { id: 'discovery', sf: 'Salesforce org audit & roadmap', sfHow: 'Org health check with Salesforce Optimizer, then a target architecture across Sales Cloud, Service Cloud and Data 360', tier: 1, light: true, name: 'Discovery & target model', short: 'Discovery', place: 'Chart room', cost: 8000, run: 0, req: [],
       what: 'Map how revenue really flows today, agree the target operating model and a sequenced roadmap.',
       gives: 'Every later project costs 10% less' },
-    { id: 'process', tier: 1, light: true, name: 'Sales process & ownership', short: 'Process', place: "Harbor master's office", cost: 12000, run: 300, req: [],
+    { id: 'process', sf: 'Sales Cloud', sfHow: 'Opportunity stages with Path, entry and exit criteria, account teams and one owner per account', tier: 1, light: true, name: 'Sales process & ownership', short: 'Process', place: "Harbor master's office", cost: 12000, run: 300, req: [],
       what: 'ICP, qualification, pipeline stages and one owner for every account.',
       gives: 'Team covers +1 account · +6% close rate · no duplicate outreach' },
-    { id: 'clean', tier: 1, name: 'CRM data clean-up', short: 'Clean CRM', place: 'Warehouse', cost: 14000, run: 500, req: [],
+    { id: 'clean', sf: 'Sales Cloud data quality', sfHow: 'Duplicate and Matching Rules, validation rules and owner clean-up on Accounts and Contacts', tier: 1, name: 'Salesforce data clean-up', short: 'Clean CRM', place: 'Warehouse', cost: 14000, run: 500, req: [],
       what: 'De-duplicate accounts and contacts, fix ownership and add data-quality rules.',
       gives: 'Slower decline · +4% expansion odds · fixes "three versions of the truth"' },
-    { id: 'playbooks', tier: 1, light: true, name: 'Playbooks & coaching', short: 'Playbooks', place: 'Crew house', cost: 8000, run: 300, req: [],
+    { id: 'playbooks', sf: 'Sales Cloud · Sales Engagement', sfHow: 'Cadences and Sales Programs for discovery, renewal and expansion, with coaching in Slack', tier: 1, light: true, name: 'Playbooks & coaching', short: 'Playbooks', place: 'Crew house', cost: 8000, run: 300, req: [],
       what: 'Shared plays for discovery, renewals and expansion, with weekly coaching.',
       gives: 'Nurture is stronger · capabilities work better (+10% strength)' },
 
-    { id: 'definitions', tier: 2, light: true, name: 'Shared business definitions', short: 'Definitions', place: 'Signal mast', cost: 10000, run: 300, req: ['process'],
+    { id: 'definitions', sf: 'Salesforce data model', sfHow: 'One definition of Account, Opportunity, Renewal and churn, used by sales, finance and success', tier: 2, light: true, name: 'Shared business definitions', short: 'Definitions', place: 'Signal mast', cost: 10000, run: 300, req: ['process'],
       what: 'One meaning for customer, pipeline, churn and renewal across sales, finance and success.',
       gives: 'Slower decline · trusted forecasts · needed for AI and dashboards' },
-    { id: 'integrations', tier: 2, name: 'Systems integration', short: 'Integrations', place: 'Rail terminal', cost: 26000, run: 1500, req: ['clean'],
-      what: 'Connect CRM with billing, support and product usage so data flows without copy-paste.',
+    { id: 'integrations', sf: 'MuleSoft', sfHow: 'Billing, support and product usage flowing into Salesforce through MuleSoft, no copy-paste', tier: 2, name: 'Systems integration', short: 'Integrations', place: 'Rail terminal', cost: 26000, run: 1500, req: ['clean'],
+      what: 'Connect Salesforce with billing, support and product usage so data flows without copy-paste.',
       gives: 'Team covers +1 account · slower decline · unlocks the platform tier' },
-    { id: 'scoring', tier: 2, name: 'ICP & lead scoring', short: 'Scoring', place: 'Customs house', cost: 12000, run: 500, req: ['process', 'clean'],
+    { id: 'scoring', sf: 'Sales Cloud · Einstein scoring', sfHow: 'Lead and opportunity scoring against your ideal customer profile', tier: 2, name: 'ICP & lead scoring', short: 'Scoring', place: 'Customs house', cost: 12000, run: 500, req: ['process', 'clean'],
       what: 'Score prospects and accounts against your ideal customer profile.',
       gives: '+8% close rate · good-fit prospects qualify faster' },
-    { id: 'renewals', tier: 2, light: true, name: 'Renewal playbook', short: 'Renewals', place: 'Breakwater', cost: 10000, run: 300, req: ['process'],
+    { id: 'renewals', sf: 'Sales Cloud + Service Cloud', sfHow: 'Renewal opportunities created 120 days out, with Service Cloud case history on the account', tier: 2, light: true, name: 'Renewal playbook', short: 'Renewals', place: 'Breakwater', cost: 10000, run: 300, req: ['process'],
       what: 'A 120-day renewal motion with clear owners, risk reviews and executive sponsors.',
       gives: 'Weak accounts decline much slower · renewal season is calmer' },
-    { id: 'adoption', tier: 2, light: true, name: 'Adoption programme', short: 'Adoption', place: 'Academy', cost: 14000, run: 500, req: ['playbooks'],
+    { id: 'adoption', sf: 'Slack + in-app guidance', sfHow: 'In-app guidance, Trailhead paths and Slack nudges, with adoption dashboards per team', tier: 2, light: true, name: 'Adoption programme', short: 'Adoption', place: 'Academy', cost: 14000, run: 500, req: ['playbooks'],
       what: 'Change management, training and usage tracking so teams actually work in the new way.',
       gives: 'Every capability works at full strength' },
 
-    { id: 'c360', tier: 3, name: 'Customer 360', short: 'Customer 360', place: 'Watchtower', cost: 24000, run: 1500, req: ['integrations', 'definitions'],
+    { id: 'c360', sf: 'Data 360', sfHow: 'One unified profile per account: sales, service, billing and usage data in Data 360', tier: 3, name: 'Customer 360', short: 'Customer 360', place: 'Watchtower', cost: 24000, run: 1500, req: ['integrations', 'definitions'],
       what: 'Sales, support, usage and renewal history in one account view.',
       gives: 'Team covers +2 accounts · stronger nurture · warnings before trouble' },
-    { id: 'signals', tier: 3, name: 'Market & intent signals', short: 'Signals', place: 'Lighthouse', cost: 20000, run: 1200, req: ['integrations'],
+    { id: 'signals', sf: 'Data 360 + Marketing Cloud', sfHow: 'Funding, hiring and intent signals in Data 360, routed by Marketing Cloud Account Engagement', tier: 3, name: 'Market & intent signals', short: 'Signals', place: 'Lighthouse', cost: 20000, run: 1200, req: ['integrations'],
       what: 'Funding, hiring and intent signals routed to the right owner.',
       gives: 'Prospects skip a stage · +10% close rate · more expansion potential' },
-    { id: 'automation', tier: 3, name: 'Workflow automation', short: 'Automation', place: 'Cranes', cost: 22000, run: 1200, req: ['process', 'integrations'],
+    { id: 'automation', sf: 'Flow', sfHow: 'Salesforce Flow for routing, alerts, approvals and handoffs that run without chasing', tier: 3, name: 'Workflow automation', short: 'Automation', place: 'Cranes', cost: 22000, run: 1200, req: ['process', 'integrations'],
       what: 'Routing, alerts, follow-ups and approvals that run without chasing.',
       gives: '+1 team move every month · team covers +1 account' },
-    { id: 'dashboards', tier: 3, name: 'Revenue dashboards & forecast', short: 'Dashboards', place: 'Clock tower', cost: 14000, run: 600, req: ['definitions', 'clean'],
+    { id: 'dashboards', sf: 'Sales Cloud forecasting + Tableau', sfHow: 'Collaborative Forecasts and Tableau dashboards on one set of definitions', tier: 3, name: 'Revenue dashboards & forecast', short: 'Dashboards', place: 'Clock tower', cost: 14000, run: 600, req: ['definitions', 'clean'],
       what: 'One set of revenue numbers that sales, finance and the board all trust.',
       gives: 'The board adds €3K to your budget every quarter · forecasts land' },
 
-    { id: 'health', tier: 4, name: 'Health scoring & early warning', short: 'Health scores', place: 'Radar station', cost: 16000, run: 800, req: ['c360'],
+    { id: 'health', sf: 'Data 360 calculated insights', sfHow: 'Account health from usage, cases and engagement, calculated in Data 360 and shown on every account', tier: 4, name: 'Health scoring & early warning', short: 'Health scores', place: 'Radar station', cost: 16000, run: 800, req: ['c360'],
       what: 'Predictive account health from usage, support and engagement data.',
       gives: 'At-risk accounts decline much slower · loss countdowns on every ship' },
-    { id: 'ai', tier: 4, name: 'AI copilot', short: 'AI copilot', place: 'Navigation room', cost: 28000, run: 2000, req: ['c360', 'definitions'],
+    { id: 'ai', sf: 'Agentforce', sfHow: 'Agentforce in Sales Cloud: account summaries and next best actions, grounded in Data 360, with human review', tier: 4, name: 'AI copilot', short: 'AI copilot', place: 'Navigation room', cost: 28000, run: 2000, req: ['c360', 'definitions'],
       what: 'Account summaries, risk scoring and next-best actions on trusted context, with human review.',
       gives: 'All account plays 30% stronger · better expansion and close odds' },
-    { id: 'plays', tier: 4, name: 'Automated renewal & expansion plays', short: 'Auto plays', place: 'Freight terminal', cost: 20000, run: 1000, req: ['automation', 'c360'],
+    { id: 'plays', sf: 'Flow + Marketing Cloud journeys', sfHow: 'Triggered renewal, onboarding and expansion journeys from Flow and Marketing Cloud', tier: 4, name: 'Automated renewal & expansion plays', short: 'Auto plays', place: 'Freight terminal', cost: 20000, run: 1000, req: ['automation', 'c360'],
       what: 'Triggered sequences for renewals, onboarding of new teams and expansion offers.',
       gives: 'Healthy accounts grow on their own · more expansion potential' },
 
-    { id: 'agents', tier: 5, name: 'AI agents', short: 'AI agents', place: 'Pilot boats', cost: 34000, run: 2500, req: ['ai', 'automation'],
-      what: 'Supervised agents that prepare meetings, chase follow-ups and update the CRM.',
+    { id: 'agents', sf: 'Agentforce agents', sfHow: 'Supervised Agentforce agents (SDR, Sales Coach) that prepare meetings, chase follow-ups and update Salesforce', tier: 5, name: 'AI agents', short: 'AI agents', place: 'Pilot boats', cost: 34000, run: 2500, req: ['ai', 'automation'],
+      what: 'Supervised agents that prepare meetings, chase follow-ups and update Salesforce.',
       gives: '+1 team move every month · team covers +2 accounts' }
   ];
   const CAP = Object.fromEntries(CAPS.map(c => [c.id, c]));
   const TREE_COST = CAPS.reduce((t, c) => t + c.cost, 0);
 
   const MODELS = {
-    internal: { label: 'Build in-house', costMult: 0.75, light: 1, heavy: 3, run: 1.0, debt: 0, adoption: 0.9, startMoves: 1, busy: true,
-      note: 'Lowest fee and you own it, but platform builds take three months and tie up one of your people for the first two.' },
+    internal: { label: 'Build in-house', costMult: 0.75, heavyMult: 1.25, light: 1, heavy: 2, run: 1.0, debt: 0, adoption: 0.9, startMoves: 1, busy: true,
+      note: 'Your own Salesforce admins. Cheapest for process work, and you own the result. Platform builds (MuleSoft, Data 360, Flow) take two months and cost 25% more while your people learn the stack. Starting a project takes one team move.' },
     outsourced: { label: 'Code-only outsourcing', costMult: 0.45, light: null, heavy: 1, run: 1.3, debt: 2, adoption: 0.85, startMoves: 1, busy: false,
       note: 'Cheap and fast. You write the specs and test it yourself. Leaves 2 points of technical debt. Cannot do process work.' },
-    partner: { label: 'Quiet Harbor', costMult: 1.35, light: 1, heavy: 2, run: 0.8, debt: -1, adoption: 0.95, startMoves: 0, busy: false,
-      note: 'Analysis, design, integration and launch as one process, with handover and training.' }
+    partner: { label: 'Salesforce partner', costMult: 1.35, light: 1, heavy: 2, run: 0.8, debt: -1, adoption: 0.95, startMoves: 0, busy: false,
+      note: 'A certified Salesforce consulting partner: analysis, design, integration and launch as one process, with handover and training. The highest fee.' }
   };
 
   const ACCOUNTS = [
@@ -477,13 +508,13 @@ main.game{padding-block:16px 120px}
   const EVENTS = [
     { id: 'truth', fixed: 1, from: 'cfo', title: 'Three versions of the truth',
       body: 'Sales, finance and customer success each report a different revenue number for Cedar Financial. Last week a renewal quote went to a contact who left a year ago. I need one number I can put in front of the board.',
-      tip: 'Messy CRM data is the most common reason revenue tools disappoint. A manual fix buys time; a data clean-up fixes the cause.',
+      tip: 'Messy Salesforce data is the most common reason revenue tools disappoint. A manual fix buys time; duplicate rules and a clean-up fix the cause.',
       avoidedBy: 'clean',
       options: [
         { label: 'Clean up the top accounts by hand', cost: '€4K', desc: 'Cedar and BluePeak corrected this month.' },
         { label: 'Live with it for now', desc: 'No cost today. Someone will notice.' }],
       resolve(w, c, x) {
-        if (x.avoided) { bump(w, 'cedar', 3); return 'Did not happen: the clean CRM already had one record per client.'; }
+        if (x.avoided) { bump(w, 'cedar', 3); return 'Did not happen: Salesforce already had one record per client.'; }
         if (c === 0) { if (!x.ghost) x.s.cash -= 4000; bump(w, 'cedar', 5); bump(w, 'bluepeak', 3); return 'Records fixed. Cedar renewed on the right paper.'; }
         bump(w, 'cedar', -8); bump(w, 'globaledge', -3); return 'Cedar received a wrong quote and asked who owns their account.';
       } },
@@ -515,7 +546,7 @@ main.game{padding-block:16px 120px}
       } },
     { id: 'aitool', from: 'vendor', title: 'An AI sales assistant, half price',
       body: 'Our AI assistant writes every follow-up and scores every deal automatically. Sign before month end and it is €12K for the year, half the list price.',
-      tip: 'AI is only as good as the data and definitions underneath it. Without them it confidently scores the wrong things.',
+      tip: 'AI is only as good as the data and definitions underneath it. That is why Agentforce is grounded in Data 360. A bolt-on tool on messy data confidently scores the wrong things.',
       options: [
         { label: 'Buy it', cost: '€12K', desc: 'Roll it out to the team now.' },
         { label: 'Decline for now', desc: 'Revisit once the foundations are in place.' }],
@@ -676,7 +707,7 @@ main.game{padding-block:16px 120px}
       resolve(w, c, x) {
         const clean = Math.max(x.has('clean'), x.has('integrations'));
         if (c === 0) { bump(w, 'cedar', 3); return 'Report delivered on time.'; }
-        if (clean > 0.5) { bump(w, 'cedar', 2); return 'Your clean CRM produced the report in an afternoon anyway.'; }
+        if (clean > 0.5) { bump(w, 'cedar', 2); return 'Your clean Salesforce data produced the report in an afternoon anyway.'; }
         bump(w, 'cedar', -8); return 'Cedar\'s legal team escalated to their CFO.';
       } }
   ];
@@ -752,7 +783,7 @@ main.game{padding-block:16px 120px}
   const incidentChance = s => Math.min(DEBT.incidentMax, DEBT.incident * over(s));
   const modelOk = (id, model) => !(CAP[id].light && MODELS[model].light === null);
   const buildTime = (id, model) => CAP[id].light ? (MODELS[model].light || 1) : MODELS[model].heavy;
-  function buildCost(s, id, model) { const disc = capLive(s, 'discovery') && id !== 'discovery' ? 0.9 : 1; return Math.round(CAP[id].cost * MODELS[model].costMult * disc / 500) * 500; }
+  function buildCost(s, id, model) { const disc = capLive(s, 'discovery') && id !== 'discovery' ? 0.9 : 1; return Math.round(CAP[id].cost * MODELS[model].costMult * (CAP[id].light ? 1 : MODELS[model].heavyMult || 1) * disc / 500) * 500; }
   const runCost = s => Object.entries(s.caps).filter(([, c]) => c.live).reduce((t, [id, c]) => t + CAP[id].run * MODELS[c.model].run * (1 + DEBT.run * over(s)), 0);
   function coverage(s, ghost) {
     if (ghost) return s.cfg.coverage;
@@ -1063,7 +1094,7 @@ main.game{padding-block:16px 120px}
     // projects
     for (const [id, c] of Object.entries(s.caps)) if (!c.live && c.readyM <= s.m) {
       c.live = true; c.liveM = s.m; rep.headlines.push({ kind: 'build', text: `${CAP[id].name} is live. ${CAP[id].place} opens on the quay.` });
-      if (c.model === 'partner' && s.debt > 0) { s.debt--; rep.headlines.push({ kind: 'build', text: 'Quiet Harbor documented and integrated the code around it (−1 technical debt).' }); }
+      if (c.model === 'partner' && s.debt > 0) { s.debt--; rep.headlines.push({ kind: 'build', text: 'Your Salesforce partner documented and integrated the code around it (−1 technical debt).' }); }
     }
     SYNERGIES.forEach(x => { if (syn(s, x.id) && !s.synergies.includes(x.id)) { s.synergies.push(x.id); (rep.synergies = rep.synergies || []).push(x.id); rep.headlines.push({ kind: 'synergy', text: `Synergy unlocked: ${x.name}. ${x.gives}` }); } });
     // clients write back
@@ -1146,8 +1177,8 @@ main.game{padding-block:16px 120px}
   function whatIfs(orig) {
     const builds = orig.decisions.flatMap(d => d.moves.filter(m => m.kind === 'build'));
     const base = mrr(orig.world), alts = [];
-    builds.filter(b => b.model !== 'partner' && !CAP[b.cap].light).forEach(b => alts.push({ id: 'qh-' + b.cap, label: `Quiet Harbor builds ${CAP[b.cap].name}`, note: `You chose ${MODELS[b.model].label.toLowerCase()}.`, pick: mv => mv.cap === b.cap ? 'partner' : mv.model }));
-    if (builds.filter(b => b.model !== 'partner' && !CAP[b.cap].light).length > 1) alts.push({ id: 'qh-all', label: 'Quiet Harbor builds every platform project', note: 'Same projects in the same order; your team keeps process work.', pick: mv => CAP[mv.cap].light ? mv.model : 'partner' });
+    builds.filter(b => b.model !== 'partner' && !CAP[b.cap].light).forEach(b => alts.push({ id: 'qh-' + b.cap, label: `A Salesforce partner builds ${CAP[b.cap].name}`, note: `You chose ${MODELS[b.model].label.toLowerCase()}.`, pick: mv => mv.cap === b.cap ? 'partner' : mv.model }));
+    if (builds.filter(b => b.model !== 'partner' && !CAP[b.cap].light).length > 1) alts.push({ id: 'qh-all', label: 'A Salesforce partner builds every platform project', note: 'Same projects in the same order; your team keeps process work.', pick: mv => CAP[mv.cap].light ? mv.model : 'partner' });
     if (builds.some(b => !CAP[b.cap].light && b.model !== 'outsourced')) alts.push({ id: 'out-all', label: 'Code-only outsourcing for every platform build', note: 'Cheaper and faster up front.', pick: mv => CAP[mv.cap].light ? (mv.model === 'outsourced' ? 'internal' : mv.model) : 'outsourced' });
     return alts.map(a => { const r = replay(orig, a.pick); return { id: a.id, label: a.label, note: a.note, end: mrr(r.world), nrr: nrr(r.world), kept: kept(r.world), fired: r.fired, debt: r.debt, caps: liveCaps(r).length, history: r.history.map(h => ({ m: h.m, mrr: h.mrr })), delta: mrr(r.world) - base }; })
       .sort((a, b) => b.delta - a.delta);
@@ -1243,6 +1274,149 @@ const TIER_ORDER = { 1: ['discovery', 'process', 'clean', 'playbooks'], 2: ['def
 const TIER_NAME = { 1: 'Foundations', 2: 'Operating model', 3: 'Platform', 4: 'Intelligence', 5: 'Autonomy' };
 
 let S = null;
+const BENCH = {"n": 1300, "full": [-0.639, -0.546, -0.516, -0.515, -0.509, -0.505, -0.505, -0.505, -0.008, 0.004, 0.006, 0.012, 0.016, 0.02, 0.022, 0.029, 0.045, 0.083, 0.087, 0.111, 0.131, 0.14, 0.172, 0.196, 0.23, 0.272, 0.314, 0.343, 0.355, 0.375, 0.391, 0.407, 0.418, 0.429, 0.438, 0.448, 0.456, 0.467, 0.481, 0.494, 0.5, 0.508, 0.521, 0.526, 0.534, 0.54, 0.545, 0.551, 0.557, 0.566, 0.569, 0.577, 0.583, 0.59, 0.594, 0.601, 0.605, 0.612, 0.615, 0.619, 0.623, 0.625, 0.631, 0.634, 0.638, 0.642, 0.645, 0.649, 0.653, 0.659, 0.663, 0.668, 0.674, 0.677, 0.68, 0.686, 0.69, 0.695, 0.699, 0.704, 0.709, 0.714, 0.719, 0.727, 0.732, 0.736, 0.739, 0.748, 0.753, 0.761, 0.767, 0.771, 0.776, 0.786, 0.791, 0.799, 0.814, 0.824, 0.843, 0.871, 0.992], "m6": [-0.134, -0.094, -0.089, -0.085, -0.016, -0.014, -0.012, -0.01, -0.01, -0.008, 0.001, 0.002, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.005, 0.005, 0.005, 0.005, 0.005, 0.006, 0.006, 0.044, 0.062, 0.065, 0.097, 0.1, 0.113, 0.113, 0.114, 0.116, 0.116, 0.117, 0.117, 0.117, 0.117, 0.148, 0.158, 0.164, 0.168, 0.169, 0.171, 0.172, 0.173, 0.175, 0.175, 0.175, 0.176, 0.189, 0.199, 0.206, 0.208, 0.208, 0.21, 0.211, 0.213, 0.218, 0.219, 0.221, 0.221, 0.225, 0.225, 0.226, 0.226, 0.226, 0.227, 0.228, 0.229, 0.231, 0.252, 0.255, 0.256, 0.261, 0.262, 0.264, 0.265, 0.267, 0.27, 0.273, 0.274, 0.275, 0.275, 0.276, 0.276, 0.277, 0.278, 0.278, 0.282, 0.292, 0.303, 0.31, 0.312, 0.313, 0.315, 0.317, 0.346, 0.354, 0.355]};
+
+/* ---------- links, analytics, lead capture ----------
+   GC_CODE: the GoatCounter site code (https://<code>.goatcounter.com). Empty = nothing is sent.
+   TALLY_FORM: the report form. Submissions arrive in Tally and by email. */
+const GC_CODE = '';
+const TALLY_FORM = 'Eq0qGr';
+const SITE = 'https://cha-0-s.github.io/revenue-lab/';
+const QP = new URLSearchParams(location.search);
+const slug = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+const stash = (k, v) => { try { if (v) localStorage.setItem(k, v); return v || localStorage.getItem(k) || ''; } catch (e) { return v || ''; } };
+const FOR = stash('rl_for', (QP.get('for') || '').trim().slice(0, 60).replace(/[<>]/g, ''));
+const SRC = stash('rl_src', (QP.get('utm_source') || QP.get('src') || '').slice(0, 30));
+const CHAL = /^\d{6}$/.test(QP.get('seed') || '') ? { seed: +QP.get('seed'), vs: QP.has('vs') ? +QP.get('vs') : null, quick: QP.get('q') === '1' } : null;
+const gcQueue = [];
+function gcSend(path, ev) { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path, title: ev, event: true }); else gcQueue.push([path, ev]); }
+if (GC_CODE) { const sc = document.createElement('script'); sc.async = true; sc.src = 'https://gc.zgo.at/count.js'; sc.dataset.goatcounter = `https://${GC_CODE}.goatcounter.com/count`; sc.dataset.goatcounterSettings = '{"no_onload":true}'; sc.onload = () => gcQueue.splice(0).forEach(([p, e]) => gcSend(p, e)); document.head.appendChild(sc); }
+function track(ev, perGame = true) {
+  const key = ev + '|' + (perGame && S ? S.seed : '');
+  try { const seen = JSON.parse(sessionStorage.getItem('rl_ev') || '[]'); if (seen.includes(key)) return; seen.push(key); sessionStorage.setItem('rl_ev', JSON.stringify(seen.slice(-300))); } catch (e) {}
+  const path = `${ev}@${slug(FOR) || '-'}@${slug(SRC) || '-'}`;
+  (window.__rlEvents = window.__rlEvents || []).push(path);
+  if (GC_CODE) gcSend(path, ev);
+}
+const benchPct = (v, arr) => { let i = 0; while (i < arr.length && arr[i] <= v) i++; return Math.max(1, Math.min(99, Math.round(i / arr.length * 100))); };
+
+/* the practical takeaway: Salesforce checks for this week, picked by the player's weakest areas */
+const THINGS = {
+  retention: [
+    { t: 'Pull every renewal due in the next 120 days in Sales Cloud. Does each one have a named owner and a next step dated this month?', why: 'Clients drifted away in your game because nobody saw the renewal coming.' },
+    { t: 'Ask customer success which three clients worry them most. Check whether Salesforce shows any warning sign for those three.', why: 'If the worry lives only in people’s heads, the system cannot warn you.' }],
+  growth: [
+    { t: 'Open your pipeline report and count opportunities with no activity in 30 days. That is the pipeline nobody is working.', why: 'Your revenue grew slower than the target.' },
+    { t: 'Check how many of last quarter’s won deals matched your ideal customer profile. Under half means scoring is overdue.', why: 'Good-fit prospects close faster and expand more.' }],
+  foundation: [
+    { t: 'Ask sales, finance and customer success separately for last month’s churn number. Three answers means you need shared definitions first.', why: 'Your foundations were thin, so everything built on them worked worse.' },
+    { t: 'Run a duplicate report on Accounts. Every duplicate is a client two people think they own, or nobody does.', why: 'Duplicate Rules and an owner clean-up are the cheapest fix in the tree.' }],
+  activation: [
+    { t: 'Time how long it takes to answer “what did this client buy, use and complain about?” If it needs more than one system, that is your integration gap.', why: 'In your game the team could not see trouble early enough.' },
+    { t: 'List the handoffs that still run on email or spreadsheets: lead to rep, won deal to onboarding, renewal to finance. Each one is a Flow waiting to be built.', why: 'Automation gave the strongest players a fourth pair of hands.' }],
+  adoption: [
+    { t: 'Check Salesforce login history for your revenue team over the last 30 days. Who logs in less than once a week?', why: 'What you built worked at partial strength because people did not use it.' },
+    { t: 'Ask three reps where they keep their next steps. If the answer is not Salesforce, your forecast is not in Salesforce either.', why: 'Adoption is what turns licences into revenue.' }],
+  efficiency: [
+    { t: 'Count the custom fields on Opportunity that nobody filled in last quarter. Each one is technical debt somebody maintains.', why: 'Technical debt made your engine weaker and more expensive.' },
+    { t: 'Ask who understands how your integrations work. If it is one person, or a vendor who has left, that is your biggest risk.', why: 'Undocumented code caused the incidents in your game.' }]
+};
+const SFMAP = { retention: 'Sales Cloud renewals, Service Cloud, Data 360', growth: 'Sales Cloud scoring, Data 360 signals, Marketing Cloud', foundation: 'Org audit, Sales Cloud data quality, a shared data model', activation: 'MuleSoft, Data 360, Flow', adoption: 'In-app guidance, Slack, Trailhead', efficiency: 'Architecture, documentation, managed support' };
+function threeThings(r) {
+  const g = r.gaps.map(x => x.id), out = [];
+  [[g[0], 0], [g[1], 0], [g[0], 1], [g[2], 0], [g[1], 1]].forEach(([id, i]) => { if (id && THINGS[id] && out.length < 3 && !out.includes(THINGS[id][i])) out.push(THINGS[id][i]); });
+  return out;
+}
+const thingsText = r => 'Three things to check in your company this week (from Revenue Lab):\n' + threeThings(r).map((x, i) => `${i + 1}. ${x.t}`).join('\n') + '\n' + SITE;
+function thingsCard(r) {
+  return `<div class="card" style="margin-top:18px"><div class="label">Your practical takeaway</div><h3>3 things to check in your company this week</h3><ol class="things">${threeThings(r).map(x => `<li><div><b>${esc(x.t)}</b><div class="why">${esc(x.why)}</div></div></li>`).join('')}</ol><div class="row" style="margin-top:12px"><button class="btn" id="copyThings">Copy the checklist</button></div><p class="small" id="thingsMsg"></p></div>`;
+}
+function shareRow() {
+  return `<div class="row" style="margin-top:12px"><button class="btn" id="imgBtn">Save result as image</button><button class="btn" id="challBtn">Challenge a colleague</button><button class="btn" id="copyBtn">Copy my result</button></div><p class="small" id="copyMsg"></p>`;
+}
+function ctaBlock(r, sprint) {
+  const done = reportDone();
+  return `<section class="cta"><div><div class="label">Free · 1 minute</div><h2>Get your Revenue Engine report</h2><p>A printable PDF: your result, where each gap sits on the Salesforce stack and what fixing it involves${sprint ? '' : ', your what-if replays'} and the checklist. Six quick questions tailor it to your real company.</p></div><div><button class="btn primary" id="reportBtn" style="width:100%">${done ? 'Download your report again' : 'Get my report'}</button><p class="small" style="color:#a9bfdd;margin-top:8px">Optional. The game stays free either way.</p></div></section>
+  <div class="card" style="margin-top:18px"><h3>Where your gaps live in Salesforce</h3><div class="sfmap">${r.gaps.map(g => `<div><b>${esc(g.label)}</b> · ${esc(WORKSTREAMS[g.id].t)}: <span class="small">${esc(SFMAP[g.id])}</span></div>`).join('')}</div></div>
+  <div class="madeby">${markImg()}<div>Revenue Lab is made by <b>Quiet Harbor</b>, a Salesforce consulting partner. <a href="https://www.quiet-harbor.com/?utm_source=revenue-lab" target="_blank" rel="noopener" id="qhLink">quiet-harbor.com</a></div></div>`;
+}
+const reportKey = () => 'rl_rep_' + (S ? S.seed + '_' + S.m : '');
+const reportDone = () => { try { return !!localStorage.getItem(reportKey()); } catch (e) { return false; } };
+function resultSummary() {
+  const r = R.result(S), sprint = ui.screen === 'sprint';
+  const grades = (S.acts || []).map(a => `A${a.n}:${a.grade}`).join(' ');
+  return { r, sprint, grades, growth: sprint ? r.growth : r.growth };
+}
+let tallyLoading = null;
+function loadTally() {
+  if (window.Tally) return Promise.resolve(true);
+  if (!tallyLoading) tallyLoading = new Promise(res => { const sc = document.createElement('script'); sc.src = 'https://tally.so/widgets/embed.js'; sc.onload = () => res(!!window.Tally); sc.onerror = () => res(false); document.head.appendChild(sc); setTimeout(() => res(!!window.Tally), 6000); });
+  return tallyLoading;
+}
+function openReportForm() {
+  const { r, grades } = resultSummary();
+  if (reportDone()) return printReport(JSON.parse(localStorage.getItem(reportKey()) || '{}'));
+  track('report_click');
+  const hidden = { for: FOR, src: SRC, arche: ui.screen === 'sprint' ? 'Act 1 only' : r.arche.name, grades, growth: Math.round(r.growth * 100) + '%', nrr: Math.round(r.nrr * 100) + '%', caps: r.live.join(' '), gaps: r.gaps.map(g => g.id).join(' '), seed: String(S.seed), mode: ui.screen === 'sprint' ? 'quick' : 'full', utm_source: SRC, utm_campaign: QP.get('utm_campaign') || '' };
+  const done = answers => { track('report_submit'); try { localStorage.setItem(reportKey(), JSON.stringify(answers || {})); } catch (e) {} const b = $('reportBtn'); if (b) b.textContent = 'Download your report again'; setTimeout(() => printReport(answers || {}), 400); };
+  loadTally().then(ok => {
+    if (ok && window.Tally.openPopup) window.Tally.openPopup(TALLY_FORM, { layout: 'modal', width: 560, overlay: true, hiddenFields: hidden, onSubmit: payload => done(tallyAnswers(payload)) });
+    else { window.open(`https://tally.so/r/${TALLY_FORM}?` + new URLSearchParams(hidden), '_blank', 'noopener'); toast('The form opened in a new tab. Your report is ready here too.'); done({}); }
+  });
+}
+function tallyAnswers(payload) {
+  const out = {};
+  ((payload && payload.fields) || []).forEach(f => { let v = f.answer && f.answer.value !== undefined ? f.answer.value : f.answer; if (f.options && Array.isArray(v)) v = v.map(id => (f.options.find(o => o.id === id) || {}).text || id); if (Array.isArray(v)) v = v.join(', '); if (v && typeof v === 'object') v = v.text || JSON.stringify(v); out[(f.title || f.label || '').toLowerCase()] = String(v || ''); });
+  return out;
+}
+const ans = (a, word) => { const k2 = Object.keys(a).find(x => x.includes(word)); return k2 ? a[k2] : ''; };
+function printReport(a) {
+  const { r, sprint } = resultSummary(), things = threeThings(r);
+  const crm = ans(a, 'run on'), company = ans(a, 'company') || FOR, name = ans(a, 'name');
+  const crmLine = !crm ? '' : /hubspot|dynamics|spreadsheet|else/i.test(crm) ? `You told us your team runs on ${esc(crm)}. The game uses Salesforce, but the order of the work is the same on any platform: foundations before automation, data before AI.` : `You told us your team runs on ${esc(crm)}. Every gap below maps to products you may already license, which is usually the fastest place to find value.`;
+  const wi = sprint ? [] : (ui.whatifs || []).slice(0, 3);
+  $('report').innerHTML = `<div class="rhead"><div><b>Revenue Lab</b> · Revenue Engine report</div><div>${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}${company ? ' · ' + esc(company) : ''}</div></div>
+  <h1>${sprint ? 'Act 1 result' : esc(r.arche.name)}</h1><p>${name ? esc(name) + ', ' : ''}${sprint ? `this is your result after the first 6 months of 18.` : esc(r.arche.line)}</p>
+  <table><tr><th>Revenue growth</th><th>Net revenue retention</th><th>Capabilities live</th><th>Act grades</th><th>Versus simulated players</th></tr>
+  <tr><td>${pct(r.growth)}</td><td>${Math.round(r.nrr * 100)}% (${r.kept}/8 clients)</td><td>${r.live.length} of ${R.CAPS.length}</td><td>${(S.acts || []).map(x => `Act ${x.n}: ${x.grade}`).join(', ') || '—'}</td><td>better than ${benchPct(r.growth, sprint ? BENCH.m6 : BENCH.full)}%</td></tr></table>
+  <h2>Your operating model</h2><table>${r.dims.map(d => `<tr><td>${d.label}</td><td>${Math.round(d.v)} / 100</td><td>${r.gaps.some(g => g.id === d.id) ? '<b>gap</b>' : ''}</td></tr>`).join('')}</table>
+  <h2>Where your gaps live in Salesforce</h2>${crmLine ? `<p>${crmLine}</p>` : ''}<table>${r.gaps.map(g => `<tr><td><b>${esc(g.label)}</b></td><td>${esc(WORKSTREAMS[g.id].t)}: ${esc(WORKSTREAMS[g.id].d)}</td><td>${esc(SFMAP[g.id])}</td></tr>`).join('')}</table>
+  <h2>What your engine was built on</h2><p>${r.live.length ? r.live.map(id => `${esc(R.CAP[id].name)} (${esc(R.CAP[id].sf)})`).join('; ') : 'Nothing was built yet.'}</p>
+  ${wi.length ? `<h2>What if you had decided differently?</h2><table>${wi.map(w => `<tr><td>${esc(w.label)}</td><td>${w.delta >= 0 ? '+' : '−'}${k(Math.abs(w.delta))} a month</td></tr>`).join('')}</table>` : ''}
+  <h2>3 things to check in your company this week</h2><ol>${things.map(x => `<li><b>${esc(x.t)}</b><br>${esc(x.why)}</li>`).join('')}</ol>
+  <h2>About this report</h2><p>Revenue Lab is a simplified simulation; all companies and figures in it are fictional. The checks above are real, and each takes under an hour. Revenue Lab is made by Quiet Harbor, a Salesforce consulting partner: www.quiet-harbor.com. Play again at ${SITE}</p>`;
+  setTimeout(() => window.print(), 50);
+}
+function shareText(r, sprint) {
+  return sprint ? `I played the first 6 months of Revenue Lab: ${pct(r.growth)} revenue, ${Math.round(r.nrr * 100)}% net revenue retention, Act 1 grade ${(S.acts.find(a => a.n === 1) || {}).grade || '—'}. Better than ${benchPct(r.growth, BENCH.m6)}% of simulated players. ${challengeUrl(r, sprint)}`
+    : `I played Revenue Lab, a revenue strategy game on the Salesforce stack: ${pct(r.growth)} revenue in ${months()} months, ${Math.round(r.nrr * 100)}% net revenue retention. Result: ${r.arche.name}. Better than ${benchPct(r.growth, BENCH.full)}% of simulated players. Can you beat it? ${challengeUrl(r, sprint)}`;
+}
+function challengeUrl(r, sprint) { const u = new URLSearchParams({ seed: S.seed, vs: Math.round(r.growth * 100) }); if (sprint) u.set('q', '1'); if (FOR) u.set('for', FOR); u.set('utm_source', 'challenge'); return SITE + '?' + u; }
+function shareImage(r, sprint) {
+  const c = document.createElement('canvas'); c.width = 1200; c.height = 630; const x = c.getContext('2d');
+  x.fillStyle = '#0c2340'; x.fillRect(0, 0, 1200, 630); x.fillStyle = '#0a78b8'; x.fillRect(0, 560, 1200, 70);
+  const T = (t, px, y, col, w = 700, xx = 70) => { x.fillStyle = col; x.font = `${w} ${px}px Sora, Inter, Arial, sans-serif`; x.fillText(t, xx, y); };
+  T('REVENUE LAB', 26, 90, '#60cdfe'); T(sprint ? 'Act 1 · first 6 months' : (r.met ? 'Board mandate met' : 'Board mandate missed'), 26, 130, '#a9bfdd', 600);
+  T(sprint ? `Act 1 grade ${(S.acts.find(a => a.n === 1) || {}).grade || '—'}` : r.arche.name, 64, 220, '#ffffff');
+  [[pct(r.growth), 'revenue growth'], [Math.round(r.nrr * 100) + '%', 'net revenue retention'], [`${r.live.length}/${R.CAPS.length}`, 'capabilities on Salesforce']].forEach(([v, l], i) => { T(v, 72, 360, '#ffffff', 700, 70 + i * 370); T(l, 24, 400, '#a9bfdd', 500, 70 + i * 370); });
+  T(`Better than ${benchPct(r.growth, sprint ? BENCH.m6 : BENCH.full)}% of simulated players`, 30, 480, '#7ee0a8', 600);
+  T('Can you beat it?  cha-0-s.github.io/revenue-lab', 26, 605, '#ffffff', 600);
+  const url = c.toDataURL('image/png'), bin = atob(url.split(',')[1]), u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  const f = new File([u8], 'revenue-lab-result.png', { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [f] }) && matchMedia('(pointer:coarse)').matches) navigator.share({ files: [f], text: shareText(r, sprint) }).catch(() => {});
+  else { const a = document.createElement('a'); a.href = url; a.download = 'revenue-lab-result.png'; document.body.appendChild(a); a.click(); a.remove(); }
+}
+function wireResult(r, sprint) {
+  const msg = t => { const m = $('copyMsg'); if (m) m.textContent = t; };
+  const copy = (txt, el, ok) => navigator.clipboard.writeText(txt).then(() => el.textContent = ok, () => el.textContent = txt);
+  $('copyBtn').onclick = () => { track('share_copy'); copy(shareText(r, sprint), $('copyMsg'), 'Copied. Paste it wherever you like.'); };
+  $('challBtn').onclick = () => { track('challenge_copy'); copy(challengeUrl(r, sprint), $('copyMsg'), 'Challenge link copied. Your colleague gets your exact game: same clients, same emails, same dice.'); };
+  $('imgBtn').onclick = () => { track('share_image'); shareImage(r, sprint); msg('Image saved. It fits LinkedIn and Slack.'); };
+  $('copyThings').onclick = () => { track('things_copy'); copy(thingsText(r), $('thingsMsg'), 'Checklist copied.'); };
+  $('reportBtn').onclick = openReportForm;
+  $('qhLink').onclick = () => track('qh_click');
+}
 let ui = { screen: 'splash', sel: null, model: 'partner', advisor: false, mailSel: null, treeSel: null };
 const hot = window.claude && window.claude.hot;
 const months = () => S.cfg.months;
@@ -1444,15 +1618,15 @@ function mailSubject(m) {
 function mailBody(m) {
   const who = whoOf(m);
   const head = `<div class="mailhead"><span>From</span><b>${esc(who.n)} · ${esc(who.r)}</b><span>To</span><b>You · Head of Revenue</b><span>Subject</span><b>${esc(mailSubject(m))}</b></div>`;
-  if (m.id === 'b-ceo') return head + `<p>Hi,</p><p>Welcome to Northwind Software. We sell to mid-sized companies, we have eight paying clients and a capable team, and we run revenue on spreadsheets and heroics. That has to change.</p><p>The board has set two outcomes for the next <b>18 months</b>:</p>
+  if (m.id === 'b-ceo') return head + `<p>Hi,</p><p>Welcome to Northwind Software. We sell to mid-sized companies, we have eight paying clients and a capable team. We bought Salesforce two years ago, and we still run revenue on spreadsheets and heroics. That has to change.</p><p>The board has set two outcomes for the next <b>18 months</b>:</p>
     <div class="tiles"><div><b>${k(target())}</b><span class="small">monthly revenue by month 18 (+${Math.round(S.cfg.growthTarget * 100)}%, from ${k(R.START_MRR)})</span></div><div><b>${Math.round(S.cfg.nrrTarget * 100)}%+</b><span class="small">net revenue retention: what our 8 current clients pay at month 18, including expansions, versus today</span></div></div>
     <p><b>How it works.</b> Every month one situation lands in this inbox and needs your decision. Then you spend your team's <b>${S.cfg.moves} moves</b> on clients and prospects, and you can start <b>one revenue engine project</b> from the growth budget. At month end you see what happened. The board reviews progress at months ${S.cfg.reviewMonths.join(' and ')}: if revenue is down more than 15% or our existing clients' revenue has shrunk below 75% of today, you are out.</p><p>You don't have to keep every client. If a small client drags the team down, letting them go is a legitimate choice, as long as you grow the others enough to make up for it.</p><p>I will write every quarter. Read Elena's and Daniel's notes before you start.</p><p>Alex</p>`;
   if (m.id === 'b-cfo') return head + `<p>Hi,</p><p>Before you start approving projects, here is what the business can actually afford.</p>
     <div class="tiles"><div><b>${k(R.START_MRR)}</b><span class="small">monthly revenue</span></div><div><b>${k(S.cfg.startCash)}</b><span class="small">growth budget today</span></div><div><b>${Math.round(S.cfg.inflowRate * 1000) / 10}%</b><span class="small">of monthly revenue added to the budget every month (${k(S.cfg.inflowRate * R.START_MRR)} now)</span></div></div>
     <table class="mtable"><thead><tr><th>Client</th><th>Sector</th><th class="n">Health</th><th class="n">Monthly revenue</th></tr></thead><tbody>${R.ACCOUNTS.map(a => `<tr><td>${esc(a.name)}</td><td>${esc(a.sector)}</td><td class="n">${a.health}</td><td class="n">${k(a.mrr)}</td></tr>`).join('')}<tr><td><b>Total</b></td><td></td><td></td><td class="n"><b>${k(R.START_MRR)}</b></td></tr></tbody></table>
     <p><b>What costs money.</b> Engine projects are paid up front and then have a monthly running cost. A new account manager costs ${k(S.cfg.hireCost)} a month and is productive after two months. The board will invest ${k(S.cfg.loan.amount)} once, repaid at ${k(S.cfg.loan.payment)} a month for ${S.cfg.loan.months} months. If the budget closes a month below −€15K, the board issues a formal warning; two months in a row and you are out. I will flag it before that happens.</p><p>Every client loses health each month. Your team can look after three clients properly by hand, and by default that is our <b>three biggest by revenue</b>. Covered clients decline slowly; the rest decline about four to five times faster. You can choose who the team covers on each client's card. Health below zero means the client leaves.</p><p>Elena</p>`;
-  if (m.id === 'b-cto') return head + `<p>Hi,</p><p>The revenue engine is a technology tree: <b>${R.CAPS.length} capabilities in five tiers</b>, from foundations to AI agents. Four are open today; everything else needs something underneath it. At list price the whole tree costs <b>${k(R.TREE_COST)}</b>. We will not afford all of it in 18 months, so choose a path.</p>
-    <table class="mtable"><thead><tr><th>Tier</th><th>Examples</th></tr></thead><tbody>${[1, 2, 3, 4, 5].map(t => `<tr><td>${TIER_NAME[t]}</td><td>${TIER_ORDER[t].map(id => esc(R.CAP[id].short)).join(', ')}</td></tr>`).join('')}</tbody></table>
+  if (m.id === 'b-cto') return head + `<p>Hi,</p><p>Our revenue engine runs on <b>Salesforce</b>. Today we use Sales Cloud as an expensive address book. The engine is a technology tree: <b>${R.CAPS.length} capabilities in five tiers</b>, from Sales Cloud foundations through MuleSoft, Data 360 and Flow to Agentforce. Four are open today; everything else needs something underneath it. At list price the whole tree costs <b>${k(R.TREE_COST)}</b>. We will not afford all of it in 18 months, so choose a path.</p>
+    <table class="mtable"><thead><tr><th>Tier</th><th>Examples</th><th>On Salesforce</th></tr></thead><tbody>${[1, 2, 3, 4, 5].map(t => `<tr><td>${TIER_NAME[t]}</td><td>${TIER_ORDER[t].map(id => esc(R.CAP[id].short)).join(', ')}</td><td class="small">${[...new Set(TIER_ORDER[t].map(id => R.CAP[id].sf))].map(esc).join(' · ')}</td></tr>`).join('')}</tbody></table>
     <p><b>Who builds it</b> is your call for every project:</p>
     <table class="mtable"><thead><tr><th>Option</th><th class="n">Fee</th><th class="n">Platform build</th><th>Your team</th><th>Tech debt</th><th>Running cost</th></tr></thead><tbody>${Object.entries(R.MODELS).map(([id, x]) => `<tr><td><b>${esc(x.label)}</b></td><td class="n">×${x.costMult}</td><td class="n">${x.heavy} mo</td><td>${esc(teamText('integrations', id))}</td><td>${esc(debtText(id))}</td><td>×${x.run}</td></tr>`).join('')}</tbody></table>
     <p><b>About technical debt.</b> Code-only outsourcing is the cheapest and fastest way to get something live, but it arrives without documentation, tests or anyone who understands how it fits together. The first ${R.DEBT.free} points of debt do no harm. After that, every extra point makes all capabilities ${Math.round(R.DEBT.eff * 100)}% weaker, raises running costs by ${Math.round(R.DEBT.run * 100)}% and adds a ${Math.round(R.DEBT.incident * 100)}% monthly chance of a production incident that costs money and annoys a client. You can pay debt down, or have Quiet Harbor document and integrate it as part of their projects.</p>
@@ -1475,8 +1649,8 @@ function mailBody(m) {
     let h = head + `<p>${esc(e.body)}</p>`;
     if (m.choice === undefined && m.m === S.m && !S.over) h += `<div class="opts">${e.options.map((o, i) => `<button class="opt" data-ev="${i}">${o.cost ? `<span class="tag">${esc(o.cost)}</span>` : ''}<b>${esc(o.label)}</b><span class="small">${esc(o.desc)}</span></button>`).join('')}</div>`;
     else if (m.choice !== undefined) h += `<div class="outcome"><b>${m.avoided ? 'Handled by your revenue engine' : 'You replied: ' + esc(e.options[m.choice].label)}</b><br>${esc(m.result || '')}</div>`;
-    if (ui.advisor || m.choice !== undefined) h += `<div class="advisor">${markImg()}<div><b>Quiet Harbor advisor</b><br>${esc(e.tip)}</div></div>`;
-    else if (m.m === S.m) h += `<button class="btn" data-advisor="1" style="margin-top:12px">Ask the Quiet Harbor advisor</button>`;
+    if (ui.advisor || m.choice !== undefined) h += `<div class="advisor">${markImg()}<div><b>Advisor</b><br>${esc(e.tip)}</div></div>`;
+    else if (m.m === S.m) h += `<button class="btn" data-advisor="1" style="margin-top:12px">Ask the advisor</button>`;
     return h;
   }
   return head;
@@ -1503,7 +1677,7 @@ function renderMail() {
   $('mread').scrollTop = 0;
   updateInboxBadge(); save();
 }
-function closeMail() { $('mailOverlay').hidden = true; if (ui.screen === 'game') { render(); if ($('modal').hidden) { maybeActIntro(); coach(); } } }
+function closeMail() { $('mailOverlay').hidden = true; if (ui.screen === 'game' && S && S.over) return show('final'); if (ui.screen === 'game' && !sprintGate()) { render(); if ($('modal').hidden) { maybeActIntro(); coach(); } } }
 function updateInboxBadge() { if (!S) return; const n = S.mail.filter(m => !m.read).length; $('inboxBtn').innerHTML = 'Inbox' + (n ? `<b>${n}</b>` : ''); }
 
 /* ---------- tree ---------- */
@@ -1539,7 +1713,7 @@ function renderTree() {
 }
 function treeDetail() {
   const c = R.CAP[ui.treeSel], st = nodeState(c.id), cap = S.caps[c.id];
-  let h = `<div class="label">Tier ${c.tier} · ${esc(c.place)}</div><h3>${esc(c.name)}</h3><p>${esc(c.what)}</p><p><b>Effect:</b> ${esc(c.gives)}</p>`;
+  let h = `<div class="label">Tier ${c.tier} · ${esc(c.place)}</div><h3>${esc(c.name)}</h3><p>${esc(c.what)}</p><p class="sfline"><span class="sfbadge">${esc(c.sf)}</span> ${esc(c.sfHow)}</p><p><b>Effect:</b> ${esc(c.gives)}</p>`;
   if (c.req.length) h += `<p class="small">Requires: ${c.req.map(r => (R.capLive(S, r) ? '✓ ' : '') + esc(R.CAP[r].short)).join(' · ')}</p>`;
   const syns = R.SYNERGIES.filter(x => x.caps.includes(c.id));
   const unlocks = R.CAPS.filter(x => x.req.includes(c.id)).map(x => x.short);
@@ -1565,7 +1739,6 @@ function treeDetail() {
 function teamText(id, model) {
   const m = R.MODELS[model];
   if (!m.startMoves) return 'No team moves';
-  if (m.busy && !R.CAP[id].light) return '2 team moves (months 1–2)';
   return model === 'outsourced' ? '1 team move (specs, testing)' : '1 team move';
 }
 const debtText = model => R.MODELS[model].debt > 0 ? `+${R.MODELS[model].debt} tech debt` : R.MODELS[model].debt < 0 ? 'Removes 1 debt point' : 'No tech debt';
@@ -1610,7 +1783,7 @@ const TUT = [
   { t: 'Reply to your first email', p: 'Every month starts with a situation in your inbox. Elena needs a decision about messy CRM data. Pick a reply on the left.', done: () => S.eventChoice !== null, sel: '#monthCard' },
   { t: 'Look after an at-risk client', p: 'Meridian Systems is at risk (health 44). Tap its ship or its row, then choose Nurture. That uses one of your three team moves.', done: () => S.moves.some(m => m.kind === 'account'), sel: '.frow[data-id="meridian"]' },
   { t: 'Work a prospect', p: 'Nova Analytics is on the horizon and fits your ideal customer profile. Tap it and advance the deal. Four moves take a deal from spotted to signed.', done: () => S.moves.some(m => m.kind === 'prospect'), sel: '.frow[data-id="nova"]' },
-  { t: 'Start your revenue engine', p: 'Open the tree and start Sales process & ownership. Choose who builds it: in-house uses a team move; Quiet Harbor projects use none.', done: () => S.moves.some(m => m.kind === 'build'), sel: '#treeBtn2' },
+  { t: 'Start your revenue engine', p: 'Open the tree and start Sales process & ownership. Choose who builds it: in-house uses a team move; Salesforce partner projects use none.', done: () => S.moves.some(m => m.kind === 'build'), sel: '#treeBtn2' },
   { t: 'End the month', p: 'The risk panel and the budget forecast in the header warn you before trouble. When you are happy with the plan, end the month and see what happened.', done: () => S.m > 1, sel: '#endBtn' }
 ];
 function coach() {
@@ -1770,7 +1943,7 @@ function render() {
 
 /* ---------- modals ---------- */
 function openModal(html) { $('coach').hidden = true; $('modalBody').innerHTML = '<button class="xbtn" id="closeModalX" aria-label="Close">×</button>' + html; $('modal').hidden = false; const b = $('modalBody').querySelector('button'); if (b) b.focus(); }
-function closeModal() { $('modal').hidden = true; if (S && S.over) show('final'); else { render(); maybeActIntro(); coach(); } }
+function closeModal() { $('modal').hidden = true; if (S && S.over) show('final'); else if (!sprintGate()) { render(); maybeActIntro(); coach(); } }
 function help() {
   openModal(`<h2>How to play</h2><div class="heads">
     <div class="head build"><i></i><div><b>Mandate:</b> ${k(target())} monthly revenue by month ${months()} and net revenue retention of at least ${Math.round(S.cfg.nrrTarget * 100)}%: revenue from your 8 original clients, including expansions, must not shrink. Letting a small client go is fine if you grow the others enough. Board reviews at months ${S.cfg.reviewMonths.join(' and ')}.</div></div>
@@ -1778,7 +1951,7 @@ function help() {
     <div class="head good"><i></i><div><b>Ships are clients.</b> Nurture keeps them healthy, Expand grows revenue (health 60+), Rescue saves those below 45. Your team covers a few clients properly (a teal dot on the ship): by default your biggest by revenue, or the ones you pin on a client's card. Uncovered clients decline about four to five times faster. Process, integrations, Customer 360, automation and agents let the team cover more.</div></div>
     <div class="head good"><i></i><div><b>Boats on the horizon are prospects.</b> Four moves take one from spotted to signed, if the close works. Leave one for two months and it goes cold.</div></div>
     <div class="head build"><i></i><div><b>The quay is your revenue engine.</b> Open the tree, pick a capability whose prerequisites you have, and choose who builds it. You cannot afford the whole tree.</div></div>
-    <div class="head debt"><i></i><div><b>Who builds it matters.</b> In-house is cheapest but takes your people's time. Code-only outsourcing is fast and cheap but leaves technical debt, which compounds into weaker capabilities, higher running costs and incidents. Quiet Harbor costs more up front, needs none of your team's moves and removes debt.</div></div>
+    <div class="head debt"><i></i><div><b>Who builds it matters.</b> In-house is cheapest for process work; platform builds cost more while your people learn the stack, and every in-house project takes a team move to start. Code-only outsourcing is fast and cheap but leaves technical debt, which compounds into weaker capabilities, higher running costs and incidents. A Salesforce partner costs the most up front, needs none of your team's moves and removes debt.</div></div>
     <div class="head build"><i></i><div><b>Three acts:</b> Hold &amp; grow (months 1–6), Build the engine (7–12) and Scale (13–18), each with its own goal and grade. Grades don't end the game; the board mandate does.</div></div>
     <div class="head synergy"><i></i><div><b>Synergies:</b> some capabilities are stronger together. Complete a set in the tree to unlock a bonus.</div></div>
     <div class="head bad"><i></i><div><b>Brightline</b>, a competitor, arrives in month 3. Each month it courts your weakest client and can steal deals nobody is working on.</div></div>
@@ -1795,6 +1968,7 @@ function monthReport(rep) {
   const review = S.mail.find(m => m.kind === 'review' && m.m === S.m && !m.read);
   const clientMail = S.mail.filter(m => m.kind === 'client' && m.m === S.m && !m.read);
   const f = rep.finance;
+  if (rep.act) track('act' + rep.act.n + '_done');
   if (rep.act) extra += `<div class="note" style="border-color:var(--navy)"><b>Act ${rep.act.n} · ${esc(rep.act.name)} complete. Grade ${rep.act.grade}</b><br>${rep.act.checks.map(c => `${c.ok ? '✓' : '✗'} ${esc(c.t)}`).join(' · ')}</div>`;
   if (rep.m === 1 && !S.tutDone) extra += `<div class="advisor">${markImg()}<div><b>How to read this</b><br>The grey figure is a ghost company that made exactly your moves but has no revenue engine. As you build capabilities, the gap between the two lines shows what the engine is worth.</div></div>`;
   openModal(`<div class="label">Month ${rep.m} of ${months()}</div><h2>${title}</h2>${rep.synergies ? `<p class="pill warn" style="font-size:14px">Synergy unlocked: ${rep.synergies.map(id => esc(R.SYNERGIES.find(x => x.id === id).name)).join(', ')}</p>` : ''}
@@ -1814,12 +1988,13 @@ function finalScreen() {
   const r = R.result(S), gapIds = r.gaps.map(g => g.id);
   ui.whatifs = S.over && S.decisions && S.decisions.length ? R.whatIfs(S) : [];
   ui.wiSel = ui.whatifs.length ? ui.whatifs[0].id : null;
-  const share = `I played Revenue Lab by Quiet Harbor: ${pct(r.growth)} revenue in ${months()} months, ${Math.round(r.nrr * 100)}% net revenue retention, ${r.live.length} of ${R.CAPS.length} capabilities built. Result: ${r.arche.name}.`;
+  track(r.fired ? 'fired' : 'finish');
   $('final').innerHTML = `
   <div class="hero"><div>
     <div class="label">${r.met ? 'Board mandate met' : r.fired ? 'Dismissed after month ' + (S.m - 1) : 'Board mandate missed'}</div>
     <h1>${esc(r.arche.name)}</h1><p class="verdict">${esc(r.arche.line)}</p>
     <div class="big"><div><span class="small">Revenue growth</span><b class="${r.growth >= S.cfg.growthTarget ? 'up' : 'down'}">${pct(r.growth)}</b><span class="small">target ${pct(S.cfg.growthTarget)}</span></div><div><span class="small">Net revenue retention</span><b class="${r.nrr >= S.cfg.nrrTarget ? 'up' : 'down'}">${Math.round(r.nrr * 100)}%</b><span class="small">target ${Math.round(S.cfg.nrrTarget * 100)}% · ${r.kept}/8 clients</span></div><div><span class="small">Engine built</span><b>${r.live.length}/${R.CAPS.length}</b><span class="small">${r.debt ? r.debt + ' debt pt' + (r.debt > 1 ? 's' : '') : 'no tech debt'}</span></div></div>
+    <p class="bench">Better than ${benchPct(r.growth, BENCH.full)}% of ${BENCH.n.toLocaleString('en')} simulated players.</p>
     ${S.acts && S.acts.length ? `<div class="acts">${R.ACTS.map(a => { const g = S.acts.find(x => x.n === a.n); return `<div><span class="small">Act ${a.n} · ${esc(a.name)}</span><b>${g ? g.grade : '—'}</b><span class="small">${g ? g.checks.filter(c => c.ok).length + ' of 2 goals' : 'not reached'}</span></div>`; }).join('')}</div>` : ''}
     <div class="card chart"><h3>Your ${months()} months</h3><div class="legend"><span><i style="background:var(--blue)"></i>You ${k(r.end)}</span><span><i style="background:var(--ghost)"></i>Same moves, no engine ${k(r.gEnd)}</span><span><i style="background:var(--coral)"></i>Target ${k(target())}</span><span id="wiLegend"></span></div><svg id="finalChart"></svg></div>
     ${ui.whatifs.length ? `<div class="card" style="margin-top:18px"><h3>What if you had decided differently?</h3><p class="small">The game replays your exact ${S.decisions.length} months, with the same emails, clients and dice, and changes one decision. Team time a change frees up goes to your weakest client.</p><div class="whatif" id="whatif">${ui.whatifs.slice(0, 5).map(w => `<button class="wi ${w.id === ui.wiSel ? 'on' : ''}" data-wi="${w.id}"><span><b>${esc(w.label)}</b><br><span class="small">${esc(w.note)} Result: ${k(w.end)} a month, ${Math.round(w.nrr * 100)}% NRR, ${w.kept}/8 clients${w.debt ? `, ${w.debt} debt pts` : ''}${w.fired ? ', dismissed by the board' : ''}.</span></span><b class="d ${w.delta >= 0 ? 'up' : 'down'}">${w.delta >= 0 ? '+' : '−'}${k(Math.abs(w.delta))}</b></button>`).join('')}</div>${ui.whatifs[0].delta <= 0 ? '<p class="small">None of these changes would have beaten your own choices.</p>' : ''}</div>` : ''}
@@ -1829,17 +2004,38 @@ function finalScreen() {
     <p class="small">The grey line replayed your exact moves without any capability: ${pct(r.ghostGrowth)} revenue and ${Math.round(r.ghostNrr * 100)}% net revenue retention.</p>
     <p class="small">Your tree: ${r.live.map(id => esc(R.CAP[id].short)).join(', ') || 'nothing built'}.</p>
     <p class="small">Total cost of your engine: ${k(S.stats.spentBuild + S.stats.runPaid + S.stats.incidentCost + S.stats.paydown)} (fees ${k(S.stats.spentBuild)}, running ${k(S.stats.runPaid)}${S.stats.incidentCost ? `, incidents ${k(S.stats.incidentCost)} from ${S.stats.incidents} outage${S.stats.incidents > 1 ? 's' : ''}` : ''}${S.stats.paydown ? `, debt clean-up ${k(S.stats.paydown)}` : ''}). Built by: ${Object.entries(S.stats.byModel).map(([m, v]) => `${esc(R.MODELS[m].label)} ${v.n}`).join(', ') || 'nobody'}.</p>
-    <div class="row" style="margin-top:12px"><button class="btn primary" id="againBtn">Play again</button><button class="btn" id="sameBtn">Replay same game</button><button class="btn" id="copyBtn">Copy my result</button></div><p class="small" id="copyMsg"></p>
+    <div class="row" style="margin-top:12px"><button class="btn primary" id="againBtn">Play again</button><button class="btn" id="sameBtn">Replay same game</button></div>
+    ${shareRow()}
+    ${thingsCard(r)}
   </div></div>
-  <section class="qh"><div class="qhl">${logoHtml(true)}</div><div class="label">What Quiet Harbor would look at first</div>
-    <h2>Your gaps are ${esc(r.gaps[0].label.toLowerCase())} and ${esc(r.gaps[1].label.toLowerCase())}</h2>
-    <p>In the game these held your company back. In a real business they show up as missed renewals, a pipeline nobody trusts and a team that is busy but not getting ahead. Quiet Harbor does not sell developer hours: we run the whole path from business analysis and target design to integrations, launch, measurement and further optimisation.</p>
-    <div class="ws">${r.gaps.map(g => `<div><b>${esc(WORKSTREAMS[g.id].t)}</b><p class="small" style="margin:.4em 0 0">${esc(WORKSTREAMS[g.id].d)}</p></div>`).join('')}</div></section>
+  ${ctaBlock(r, false)}
   <p class="small" style="margin-top:22px">Revenue Lab is a simplified simulation. All companies, figures and outcomes are fictional and are not forecasts or Quiet Harbor client results.</p>`;
   requestAnimationFrame(drawFinalChart);
   $('againBtn').onclick = () => startGame(S.mode, undefined, true);
-  $('sameBtn').onclick = () => startGame(S.mode, S.seed);
-  $('copyBtn').onclick = () => navigator.clipboard.writeText(share).then(() => $('copyMsg').textContent = 'Copied. Paste it wherever you like.', () => $('copyMsg').textContent = share);
+  $('sameBtn').onclick = () => { track('replay'); startGame(S.mode, S.seed); };
+  wireResult(r, false);
+}
+
+window.__rl = { get S() { return S; }, R: () => R, show: s => show(s), start: (m, seed, sprint) => startGame(m, seed, false, sprint) }; // test hook
+function sprintGate() { if (S && S.sprint && !S.over && S.m === 7) { show('sprint'); return true; } return false; }
+function sprintScreen() {
+  const r = R.result(S), a1 = (S.acts || []).find(a => a.n === 1) || { grade: '—', checks: [] }, gEnd = r.gEnd;
+  track('sprint_done');
+  const line = { A: 'Strong start. The base is holding and growing. Acts 2 and 3 are where the engine has to carry you to +65%.', B: 'A decent start with one goal missed. The next six months decide whether the engine catches up.', C: 'A rough first half-year. It happens to most first-time players, and the full game shows whether the engine can still turn it round.' }[a1.grade] || '';
+  $('final').innerHTML = `<div class="hero"><div>
+    <div class="label">Act 1 complete · month 6 of 18</div><h1>Act 1 grade: ${a1.grade}</h1><p class="verdict">${esc(line)}</p>
+    <div class="big"><div><span class="small">Revenue growth</span><b class="${r.growth >= 0.1 ? 'up' : 'down'}">${pct(r.growth)}</b><span class="small">Act 1 goal +10% · full game +65%</span></div><div><span class="small">Net revenue retention</span><b class="${r.nrr >= 1 ? 'up' : 'down'}">${Math.round(r.nrr * 100)}%</b><span class="small">${r.kept}/8 clients</span></div><div><span class="small">Engine on Salesforce</span><b>${r.live.length}/${R.CAPS.length}</b><span class="small">${r.live.length ? esc([...new Set(r.live.map(id => R.CAP[id].sf.split(' ')[0] === 'Sales' ? 'Sales Cloud' : R.CAP[id].sf))].slice(0, 3).join(', ')) : 'nothing live yet'}</span></div></div>
+    <p class="small">The engine you start in Act 1 pays off in Acts 2 and 3. The grey no-engine company makes your exact moves: ${k(gEnd)} a month against your ${k(r.end)} so far.</p>
+    <p class="bench">Better than ${benchPct(r.growth, BENCH.m6)}% of ${BENCH.n.toLocaleString('en')} simulated players at month 6.</p>
+    <p class="small">${a1.checks.map(c => `${c.ok ? '✓' : '✗'} ${esc(c.t)}`).join(' · ')}</p>
+    <div class="row" style="margin-top:14px"><button class="btn primary" id="continueBtn">Keep playing · Act 2: Build the engine</button><button class="btn" id="sprintAgain">Play the 6 months again</button></div>
+    ${shareRow()}
+  </div><div>${thingsCard(r)}</div></div>
+  ${ctaBlock(r, true)}
+  <p class="small" style="margin-top:22px">Revenue Lab is a simplified simulation. All companies, figures and outcomes are fictional and are not forecasts or Quiet Harbor client results.</p>`;
+  $('continueBtn').onclick = () => { track('continue'); S.sprint = false; show('game'); scrollTo(0, 0); maybeActIntro(); };
+  $('sprintAgain').onclick = () => startGame('quick', undefined, true, true);
+  wireResult(r, true);
 }
 
 /* ---------- screens ---------- */
@@ -1849,14 +2045,17 @@ function show(screen) {
   $('splash').hidden = screen !== 'splash';
   ['sceneBox', 'game', 'endbar'].forEach(id => $(id).hidden = screen !== 'game');
   $('top').hidden = screen === 'splash';
-  $('final').hidden = screen !== 'final';
+  $('final').hidden = screen !== 'final' && screen !== 'sprint';
   if (screen === 'game') render();
   if (screen === 'final') { kpis(); finalScreen(); scrollTo(0, 0); }
+  if (screen === 'sprint') { kpis(); sprintScreen(); scrollTo(0, 0); }
   save();
 }
-function startGame(mode, seed, fresh) {
+function startGame(mode, seed, fresh, sprint) {
   if (seed === undefined || fresh) seed = Math.floor(Math.random() * 900000) + 100000;
   S = R.newGame(+seed, { mode });
+  S.sprint = !!sprint;
+  track(sprint ? 'start_quick' : 'start_full');
   S.mail = briefMails().concat(S.mail);
   ui.sel = null; ui.advisor = false; ui.treeSel = 'process';
   $('scene').dataset.ready = ''; $('scene').innerHTML = '';
@@ -1908,7 +2107,7 @@ document.addEventListener('click', e => {
   if (t.id === 'openReview') return openMail(S.mail.filter(m => m.kind === 'review').slice(-1)[0].id);
   if (t.id === 'mbClose') return closeMail();
   if (t.id === 'mbStart') { ui.onboarding = false; closeMail(); maybeActIntro(); return; }
-  if (t.id === 'skipTut') { S.tutDone = true; return render(); }
+  if (t.id === 'skipTut') { S.tutDone = true; track('tutorial_skip'); return render(); }
   if (t.id === 'endBtn') {
     const crit = R.risks(S).filter(r => r.level === 'critical').length;
     if (crit && !t.dataset.confirm) { t.dataset.confirm = 1; t.textContent = 'End anyway?'; toast(`${crit} critical risk${crit > 1 ? 's' : ''} still open. Check the list above.`); $('alertsCard').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
@@ -1919,6 +2118,8 @@ document.addEventListener('click', e => {
   }
   if (t.id === 'helpBtn') return help();
   if (t.id === 'playBtn') return startGame('quick');
+  if (t.id === 'sprintBtn') return startGame('quick', undefined, true, true);
+  if (t.id === 'chalBtn') { track('challenge_start'); return startGame('quick', CHAL.seed, false, CHAL.quick); }
   if (t.id === 'resumeBtn') return show('game');
 });
 $('clientOverlay').addEventListener('click', e => { if (e.target.id === 'clientOverlay') { closeClient(); render(); } });
@@ -1932,10 +2133,13 @@ ro.observe(document.body);
 /* ---------- boot ---------- */
 function start(data) {
   $('splashHero').innerHTML = heroScene();
+  if (FOR) $('forBox').innerHTML = `<div class="forlabel">Made for the revenue team at ${esc(FOR)}</div>`;
+  if (CHAL) $('challengeBox').innerHTML = `<div class="chall"><b>You have been challenged.</b><br>${CHAL.vs !== null ? `A colleague reached ${CHAL.vs >= 0 ? '+' : ''}${CHAL.vs}% revenue growth in this exact game` : 'A colleague sent you this exact game'}${CHAL.quick ? ' in the first 6 months' : ''}: same clients, same emails, same dice. Can you beat them?<div class="row" style="margin-top:10px"><button class="btn primary" id="chalBtn">Take the challenge</button></div></div>`;
+  track('open', false); if (FOR) track('open_for', false);
   const saved = (data && data.S) ? data : loadSaved();
   if (saved && saved.S && saved.S.v === 5) {
     S = saved.S; ui.sel = (saved.ui && saved.ui.sel) || null; ui.model = (saved.ui && saved.ui.model) || 'partner';
-    if (saved.ui && saved.ui.screen && saved.ui.screen !== 'splash') { show(saved.ui.screen); if (S.mail.some(m => m.kind === 'brief' && !m.read)) openMail(null, true); return; }
+    if (saved.ui && saved.ui.screen && saved.ui.screen !== 'splash') { if (saved.ui.screen === 'game' && sprintGate()) return; show(saved.ui.screen); if (S.mail.some(m => m.kind === 'brief' && !m.read)) openMail(null, true); return; }
     if (!S.over) $('resumeBox').innerHTML = `<button class="btn" id="resumeBtn">Continue your game · month ${S.m}</button>`;
   }
   show('splash');
@@ -1944,5 +2148,6 @@ if (hot) hot.snapshot(() => ({ S, ui: { screen: ui.screen, sel: ui.sel, model: u
 if (hot && hot.ready) hot.ready(start); else start(hot && hot.data || {});
 }
 </script>
+<div id="report"></div>
 </body>
 </html>
