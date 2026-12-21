@@ -833,14 +833,14 @@ main.game{padding-block:16px 120px}
   /* ---------- acts ---------- */
   const ACTS = [
     { n: 1, name: 'Hold & grow', from: 1, to: 6, goal: 'Grow monthly revenue 10% to €275K, from new clients, existing ones or both, and keep net revenue retention at 100% or more: the clients you keep must cover any you let go.' },
-    { n: 2, name: 'Build', from: 7, to: 12, goal: 'Have at least 6 capabilities live, with technical debt of 2 points or less.' },
-    { n: 3, name: 'Scale', from: 13, to: 18, goal: 'Hit the board mandate: the revenue target and net revenue retention of 100% or more.' }
+    { n: 2, name: 'Build the engine', from: 7, to: 12, goal: 'Be on track by month 12: revenue up 35% (€338K), with at least 6 capabilities live.' },
+    { n: 3, name: 'Scale', from: 13, to: 18, goal: 'Hit the revenue target, and make the engine count: end at least 30% above the same company without an engine (the grey line).' }
   ];
   const actFor = m => ACTS.find(a => m >= a.from && m <= a.to) || ACTS[2];
   function actChecks(s, n) {
     if (n === 1) return [{ t: 'Revenue up 10% (€275K+)', ok: mrr(s.world) >= START_MRR * 1.1 }, { t: 'Net revenue retention 100%+', ok: nrr(s.world) >= 1 }];
-    if (n === 2) return [{ t: '6+ capabilities live', ok: liveCaps(s).length >= 6 }, { t: 'Tech debt 2 or less', ok: s.debt <= 2 }];
-    return [{ t: `Revenue at least €${Math.round(START_MRR * (1 + s.cfg.growthTarget) / 1000)}K`, ok: mrr(s.world) >= START_MRR * (1 + s.cfg.growthTarget) }, { t: `Net revenue retention ${Math.round(s.cfg.nrrTarget * 100)}%+`, ok: nrr(s.world) >= s.cfg.nrrTarget }];
+    if (n === 2) return [{ t: 'Revenue up 35% (€338K+)', ok: mrr(s.world) >= START_MRR * 1.35 }, { t: '6+ capabilities live', ok: liveCaps(s).length >= 6 }];
+    return [{ t: `Revenue at least €${Math.round(START_MRR * (1 + s.cfg.growthTarget) / 1000)}K`, ok: mrr(s.world) >= START_MRR * (1 + s.cfg.growthTarget) }, { t: '30%+ above the no-engine company', ok: mrr(s.world) >= mrr(s.ghost) * 1.3 }];
   }
   const gradeOf = checks => ['C', 'B', 'A'][checks.filter(c => c.ok).length];
 
@@ -1569,7 +1569,7 @@ function actBar() {
 function actIntro(n) {
   const a = R.ACTS[n - 1];
   S.actSeen = S.actSeen || []; S.actSeen.push(n);
-  const intro = { 1: 'Eight clients, three people and an empty quay. Hold the base and start growing: revenue up 10%, and the clients you keep must earn back any you let go.', 2: 'The fires are under control. Now build the engine that lets a small team handle more clients than it could by hand.', 3: 'Your engine is running. Turn it into growth: expand healthy clients, win new ones and hit the board mandate.' }[n];
+  const intro = { 1: 'Eight clients, three people and an empty quay. Hold the base and start growing: revenue up 10%, and the clients you keep must earn back any you let go.', 2: 'The fires are under control. Now build the engine that lets a small team handle more clients than it could by hand.', 3: R.liveCaps(S).length >= 4 ? 'Your engine is running. Turn it into growth: expand healthy clients, win new ones and hit the board mandate.' : 'Six months left and a thin engine. Make every move count: expand healthy clients, win new ones and hit the board mandate.' }[n];
   openModal(`<div class="label">Act ${n} of 3 · months ${a.from}–${a.to}</div><h2>${esc(a.name)}</h2><p>${esc(intro)}</p><div class="note"><b>Goal for this act</b><br>${esc(a.goal)}</div><p class="small">You get a grade at the end of the act. Grades don't end the game; the board mandate does.</p><button class="btn primary" id="closeModal">${n === 1 ? 'Start month 1' : 'Continue'}</button>`);
 }
 function maybeActIntro() {
@@ -1745,7 +1745,7 @@ function help() {
     <div class="head good"><i></i><div><b>Boats on the horizon are prospects.</b> Four moves take one from spotted to signed, if the close works. Leave one for two months and it goes cold.</div></div>
     <div class="head build"><i></i><div><b>The quay is your revenue engine.</b> Open the tree, pick a capability whose prerequisites you have, and choose who builds it. You cannot afford the whole tree.</div></div>
     <div class="head debt"><i></i><div><b>Who builds it matters.</b> In-house is cheapest but takes your people's time. Code-only outsourcing is fast and cheap but leaves technical debt, which compounds into weaker capabilities, higher running costs and incidents. Quiet Harbor costs more up front, needs none of your team's moves and removes debt.</div></div>
-    <div class="head build"><i></i><div><b>Three acts:</b> Hold &amp; grow (months 1–6), Build (7–12) and Scale (13–18), each with its own goal and grade.</div></div>
+    <div class="head build"><i></i><div><b>Three acts:</b> Hold &amp; grow (months 1–6), Build the engine (7–12) and Scale (13–18), each with its own goal and grade. Grades don't end the game; the board mandate does.</div></div>
     <div class="head synergy"><i></i><div><b>Synergies:</b> some capabilities are stronger together. Complete a set in the tree to unlock a bonus.</div></div>
     <div class="head bad"><i></i><div><b>Brightline</b>, a competitor, arrives in month 3. Each month it courts your weakest client and can steal deals nobody is working on.</div></div>
     <div class="head bad"><i></i><div><b>Early warnings</b> appear at the top of the screen when a client is about to leave, the budget is heading below −€15K, or a board review is close and you are near the dismissal line. Critical risks ask for confirmation before you end the month.</div></div>
