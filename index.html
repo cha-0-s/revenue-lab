@@ -155,6 +155,10 @@ main.game{padding-block:16px 120px}
 .synlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:6px 10px 16px}
 .syn{padding:10px 12px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:13px}
 .syn b{display:block;font-size:14px}.syn.on{background:#fff6df;border-color:#f0d58a}
+button.syn{text-align:left;color:inherit;font:inherit;font-size:13px;cursor:pointer;width:100%}button.syn:hover{border-color:#e0a43b}
+.syn.pick{border:2px solid #e0a43b;box-shadow:0 0 0 3px #fbe6b8}
+.node.synHit{box-shadow:0 0 0 4px #e0a43b,0 0 18px rgba(224,164,59,.55)}.node.synPath{box-shadow:0 0 0 3px #f3d79b}.node.synDim{opacity:.35}
+.synBanner{position:sticky;top:0;left:0;z-index:5;display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 10px 6px;padding:8px 12px;border-radius:12px;background:#fff6df;border:1px solid #f0d58a;font-size:13px}.synBanner .btn{min-height:32px;padding:2px 12px}
 .whatif{display:grid;gap:8px;margin-top:10px}
 .wi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;width:100%;padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line)}
 .wi.on{border-color:#2fb3a6;background:#e9f8f6}.wi b.d{font-family:Sora;font-size:18px}
@@ -242,7 +246,7 @@ main.game{padding-block:16px 120px}
 @media(max-width:760px){.mbbody{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.mlist{border-right:0;border-bottom:1px solid var(--line);max-height:34vh}.mread{padding:16px}}
 </style>
 <div class="overlay" id="mailOverlay" hidden><div class="mailbox" role="dialog" aria-modal="true" aria-label="Inbox">
-  <div class="mbtop"><div class="grow"><div class="label">Northwind Software · internal mail</div><h2 id="mbTitle">Your inbox</h2></div><span class="small" id="mbProgress"></span><button class="btn primary" id="mbStart" hidden>Start month 1</button><button class="xbtn" id="mbClose" aria-label="Close" style="position:static">×</button></div>
+  <div class="mbtop"><div class="grow"><div class="label">Larkspur Software · internal mail</div><h2 id="mbTitle">Your inbox</h2></div><span class="small" id="mbProgress"></span><button class="btn primary" id="mbStart" hidden>Start month 1</button><button class="xbtn" id="mbClose" aria-label="Close" style="position:static">×</button></div>
   <div class="mbbody"><div class="mlist" id="mlist"></div><div class="mread" id="mread"></div></div>
 </div></div>
 
@@ -283,7 +287,7 @@ main.game{padding-block:16px 120px}
 </style>
 <div class="overlay" id="treeOverlay" hidden><div class="treeWrap" role="dialog" aria-modal="true" aria-label="Revenue engine technology tree">
   <div class="treeTop"><div class="grow"><div class="label">The quay · technology tree</div><h2>Build your revenue engine</h2></div><div class="budgetbar" id="budgetbar"></div><button class="xbtn" id="treeClose" aria-label="Close" style="position:static">×</button></div>
-  <div class="treeBody"><div class="treeScroll"><div class="treeCanvas" id="treeCanvas"></div><div class="label" style="margin:0 10px">Synergies: build the full set to unlock a bonus</div><div class="synlist" id="synList"></div></div><div class="tdetail" id="tdetail"></div></div>
+  <div class="treeBody"><div class="treeScroll"><div class="synBanner" id="synBanner" hidden></div><div class="treeCanvas" id="treeCanvas"></div><div class="label" style="margin:0 10px">Synergies: build the full set to unlock a bonus. Tap one to see its capabilities in the tree</div><div class="synlist" id="synList"></div></div><div class="tdetail" id="tdetail"></div></div>
 </div></div>
 
 <style>
@@ -327,6 +331,8 @@ main.game{padding-block:16px 120px}
 .cta{background:var(--navy);color:#fff;border-radius:22px;padding:22px;margin-top:22px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:center}
 @media(max-width:760px){.cta{grid-template-columns:minmax(0,1fr)}}
 .cta h2{color:#fff;font-size:24px;margin-bottom:6px}.cta p{color:#dbe6f5;margin:.3em 0}.cta .label{color:#a9bfdd}
+.heroCta{margin-top:16px;padding:18px;grid-template-columns:minmax(0,1fr) minmax(180px,auto)}.heroCta h2{font-size:21px}
+@media(max-width:640px){.heroCta{grid-template-columns:minmax(0,1fr)}}
 .cta .btn.primary{background:#60cdfe;color:#0c2340;border-color:#60cdfe}
 .sfmap{display:grid;gap:8px;margin-top:8px}.sfmap div{font-size:14.5px}
 .madeby{display:flex;gap:12px;align-items:center;margin-top:22px;color:var(--mute);font-size:14px}.madeby a{color:var(--blue);font-weight:600}
@@ -868,13 +874,13 @@ main.game{padding-block:16px 120px}
   /* ---------- acts ---------- */
   const ACTS = [
     { n: 1, name: 'Hold & grow', from: 1, to: 6, goal: 'Grow monthly revenue 10% to €275K, from new clients, existing ones or both, and keep net revenue retention at 100% or more: the clients you keep must cover any you let go.' },
-    { n: 2, name: 'Build the engine', from: 7, to: 12, goal: 'Be on track by month 12: revenue up 35% (€338K), with at least 6 capabilities live.' },
+    { n: 2, name: 'Build the engine', from: 7, to: 12, goal: 'Be on track by month 12: revenue up 35% (€338K), with at least 6 of the 17 revenue engine capabilities built and live (projects still in progress do not count). Open the Revenue engine tree to choose them.' },
     { n: 3, name: 'Scale', from: 13, to: 18, goal: 'Hit the revenue target, and make the engine count: end at least 30% above the same company without an engine (the grey line).' }
   ];
   const actFor = m => ACTS.find(a => m >= a.from && m <= a.to) || ACTS[2];
   function actChecks(s, n) {
     if (n === 1) return [{ t: 'Revenue up 10% (€275K+)', ok: mrr(s.world) >= START_MRR * 1.1 }, { t: 'Net revenue retention 100%+', ok: nrr(s.world) >= 1 }];
-    if (n === 2) return [{ t: 'Revenue up 35% (€338K+)', ok: mrr(s.world) >= START_MRR * 1.35 }, { t: '6+ capabilities live', ok: liveCaps(s).length >= 6 }];
+    if (n === 2) return [{ t: 'Revenue up 35% (€338K+)', ok: mrr(s.world) >= START_MRR * 1.35 }, { t: '6+ engine capabilities live', ok: liveCaps(s).length >= 6 }];
     return [{ t: `Revenue at least €${Math.round(START_MRR * (1 + s.cfg.growthTarget) / 1000)}K`, ok: mrr(s.world) >= START_MRR * (1 + s.cfg.growthTarget) }, { t: '30%+ above the no-engine company', ok: mrr(s.world) >= mrr(s.ghost) * 1.3 }];
   }
   const gradeOf = checks => ['C', 'B', 'A'][checks.filter(c => c.ok).length];
@@ -1093,7 +1099,7 @@ main.game{padding-block:16px 120px}
     rep.finance = { inflow: Math.round(inflow), run: Math.round(run), payroll, loan: loanPay, bonus };
     // projects
     for (const [id, c] of Object.entries(s.caps)) if (!c.live && c.readyM <= s.m) {
-      c.live = true; c.liveM = s.m; rep.headlines.push({ kind: 'build', text: `${CAP[id].name} is live. ${CAP[id].place} opens on the quay.` });
+      c.live = true; c.liveM = s.m; rep.headlines.push({ kind: 'build', text: `${CAP[id].name} is live on ${CAP[id].sf}. From now on: ${CAP[id].gives.charAt(0).toLowerCase() + CAP[id].gives.slice(1).replace(/ · /g, ', ')}.` });
       if (c.model === 'partner' && s.debt > 0) { s.debt--; rep.headlines.push({ kind: 'build', text: 'Your Salesforce partner documented and integrated the code around it (−1 technical debt).' }); }
     }
     SYNERGIES.forEach(x => { if (syn(s, x.id) && !s.synergies.includes(x.id)) { s.synergies.push(x.id); (rep.synergies = rep.synergies || []).push(x.id); rep.headlines.push({ kind: 'synergy', text: `Synergy unlocked: ${x.name}. ${x.gives}` }); } });
@@ -1217,9 +1223,10 @@ main.game{padding-block:16px 120px}
     const m = mrr(s.world), g = m / START_MRR - 1, cfg = s.cfg;
     const risky = s.world.accounts.filter(a => !a.lost && a.health < 35).sort((a, b) => a.health - b.health);
     const lost = s.world.accounts.filter(a => a.orig && a.lost).length;
-    const like = g >= cfg.growthTarget / 2 ? `Revenue is up ${Math.round(g * 100)}%. The board has noticed.` : g >= 0 ? `Revenue is holding at €${Math.round(m / 1000)}K a month.` : 'Honestly, not much this quarter.';
+    const gp = Math.round(g * 100);
+    const like = g >= cfg.growthTarget / 2 ? `Revenue is up ${Math.round(g * 100)}%. The board has noticed.` : gp >= 0 ? `Revenue is holding at €${Math.round(m / 1000)}K a month.` : 'Honestly, not much this quarter.';
     const risk = risky.length ? `${risky[0].name} worries me${risky.length > 1 ? `, and ${risky.length - 1} more account${risky.length > 2 ? 's are' : ' is'} slipping` : ''}.` : lost ? `We have lost ${lost} original client${lost > 1 ? 's' : ''}. Net revenue retention is ${Math.round(nrr(s.world) * 100)}%; the board wants ${Math.round(cfg.nrrTarget * 100)}% or more.` : 'No account is in real danger right now.';
-    const annoy = g < 0 ? `Revenue is down ${Math.round(-g * 100)}%. That is the first thing the board will ask about.` : liveCaps(s).length === 0 && s.m > 3 ? 'We are still running on spreadsheets and heroics. Where is the plan?' : s.m > cfg.months / 2 && g < cfg.growthTarget / 2 ? 'We need growth, not just stability, in the second half.' : s.cash < 10000 ? 'The growth budget is nearly empty. Spend carefully.' : 'Nothing yet. Keep it that way.';
+    const annoy = gp < 0 ? `Revenue is down ${-gp}%. That is the first thing the board will ask about.` : gp === 0 && s.m > 2 ? 'Revenue is flat, and that worries me. The board expects growth, not just stability.' : liveCaps(s).length === 0 && s.m > 3 ? 'We are still running on spreadsheets and heroics. Where is the plan?' : s.m > cfg.months / 2 && g < cfg.growthTarget / 2 ? 'We need growth, not just stability, in the second half.' : s.cash < 10000 ? 'The growth budget is nearly empty. Spend carefully.' : 'Nothing yet. Keep it that way.';
     return { like, risk, annoy };
   }
 
@@ -1336,8 +1343,10 @@ function shareRow() {
 }
 function ctaBlock(r, sprint) {
   const done = reportDone();
-  return `<section class="cta"><div><div class="label">Free · 1 minute</div><h2>Get your Revenue Engine report</h2><p>A printable PDF: your result, where each gap sits on the Salesforce stack and what fixing it involves${sprint ? '' : ', your what-if replays'} and the checklist. Six quick questions tailor it to your real company.</p></div><div><button class="btn primary" id="reportBtn" style="width:100%">${done ? 'Download your report again' : 'Get my report'}</button><p class="small" style="color:#a9bfdd;margin-top:8px">Optional. The game stays free either way.</p></div></section>
-  <div class="card" style="margin-top:18px"><h3>Where your gaps live in Salesforce</h3><div class="sfmap">${r.gaps.map(g => `<div><b>${esc(g.label)}</b> · ${esc(WORKSTREAMS[g.id].t)}: <span class="small">${esc(SFMAP[g.id])}</span></div>`).join('')}</div></div>
+  return `<section class="cta heroCta"><div><div class="label">Free · 1 minute</div><h2>Get your Revenue Engine report</h2><p>A printable PDF: your result, where each gap sits on the Salesforce stack and what fixing it involves${sprint ? '' : ', your what-if replays'} and the checklist. Six quick questions tailor it to your real company.</p></div><div><button class="btn primary" id="reportBtn" style="width:100%">${done ? 'Download your report again' : 'Get my report'}</button><p class="small" style="color:#a9bfdd;margin-top:8px">Optional. The game stays free either way.</p></div></section>`;
+}
+function ctaExtras(r) {
+  return `<div class="card" style="margin-top:18px"><h3>Where your gaps live in Salesforce</h3><div class="sfmap">${r.gaps.map(g => `<div><b>${esc(g.label)}</b> · ${esc(WORKSTREAMS[g.id].t)}: <span class="small">${esc(SFMAP[g.id])}</span></div>`).join('')}</div></div>
   <div class="madeby">${markImg()}<div>Revenue Lab is made by <b>Quiet Harbor</b>, a Salesforce consulting partner. <a href="https://www.quiet-harbor.com/?utm_source=revenue-lab" target="_blank" rel="noopener" id="qhLink">quiet-harbor.com</a></div></div>`;
 }
 const reportKey = () => 'rl_rep_' + (S ? S.seed + '_' + S.m : '');
@@ -1417,7 +1426,7 @@ function wireResult(r, sprint) {
   $('reportBtn').onclick = openReportForm;
   $('qhLink').onclick = () => track('qh_click');
 }
-let ui = { screen: 'splash', sel: null, model: 'partner', advisor: false, mailSel: null, treeSel: null };
+let ui = { screen: 'splash', sel: null, model: 'partner', advisor: false, mailSel: null, treeSel: null, synSel: null };
 const hot = window.claude && window.claude.hot;
 const months = () => S.cfg.months;
 const target = () => Math.round(R.START_MRR * (1 + S.cfg.growthTarget));
@@ -1618,7 +1627,7 @@ function mailSubject(m) {
 function mailBody(m) {
   const who = whoOf(m);
   const head = `<div class="mailhead"><span>From</span><b>${esc(who.n)} · ${esc(who.r)}</b><span>To</span><b>You · Head of Revenue</b><span>Subject</span><b>${esc(mailSubject(m))}</b></div>`;
-  if (m.id === 'b-ceo') return head + `<p>Hi,</p><p>Welcome to Northwind Software. We sell to mid-sized companies, we have eight paying clients and a capable team. We bought Salesforce two years ago, and we still run revenue on spreadsheets and heroics. That has to change.</p><p>The board has set two outcomes for the next <b>18 months</b>:</p>
+  if (m.id === 'b-ceo') return head + `<p>Hi,</p><p>Welcome to Larkspur Software. We sell to mid-sized companies, we have eight paying clients and a capable team. We bought Salesforce two years ago, and we still run revenue on spreadsheets and heroics. That has to change.</p><p>The board has set two outcomes for the next <b>18 months</b>:</p>
     <div class="tiles"><div><b>${k(target())}</b><span class="small">monthly revenue by month 18 (+${Math.round(S.cfg.growthTarget * 100)}%, from ${k(R.START_MRR)})</span></div><div><b>${Math.round(S.cfg.nrrTarget * 100)}%+</b><span class="small">net revenue retention: what our 8 current clients pay at month 18, including expansions, versus today</span></div></div>
     <p><b>How it works.</b> Every month one situation lands in this inbox and needs your decision. Then you spend your team's <b>${S.cfg.moves} moves</b> on clients and prospects, and you can start <b>one revenue engine project</b> from the growth budget. At month end you see what happened. The board reviews progress at months ${S.cfg.reviewMonths.join(' and ')}: if revenue is down more than 15% or our existing clients' revenue has shrunk below 75% of today, you are out.</p><p>You don't have to keep every client. If a small client drags the team down, letting them go is a legitimate choice, as long as you grow the others enough to make up for it.</p><p>I will write every quarter. Read Elena's and Daniel's notes before you start.</p><p>Alex</p>`;
   if (m.id === 'b-cfo') return head + `<p>Hi,</p><p>Before you start approving projects, here is what the business can actually afford.</p>
@@ -1628,8 +1637,9 @@ function mailBody(m) {
   if (m.id === 'b-cto') return head + `<p>Hi,</p><p>Our revenue engine runs on <b>Salesforce</b>. Today we use Sales Cloud as an expensive address book. The engine is a technology tree: <b>${R.CAPS.length} capabilities in five tiers</b>, from Sales Cloud foundations through MuleSoft, Data 360 and Flow to Agentforce. Four are open today; everything else needs something underneath it. At list price the whole tree costs <b>${k(R.TREE_COST)}</b>. We will not afford all of it in 18 months, so choose a path.</p>
     <table class="mtable"><thead><tr><th>Tier</th><th>Examples</th><th>On Salesforce</th></tr></thead><tbody>${[1, 2, 3, 4, 5].map(t => `<tr><td>${TIER_NAME[t]}</td><td>${TIER_ORDER[t].map(id => esc(R.CAP[id].short)).join(', ')}</td><td class="small">${[...new Set(TIER_ORDER[t].map(id => R.CAP[id].sf))].map(esc).join(' · ')}</td></tr>`).join('')}</tbody></table>
     <p><b>Who builds it</b> is your call for every project:</p>
-    <table class="mtable"><thead><tr><th>Option</th><th class="n">Fee</th><th class="n">Platform build</th><th>Your team</th><th>Tech debt</th><th>Running cost</th></tr></thead><tbody>${Object.entries(R.MODELS).map(([id, x]) => `<tr><td><b>${esc(x.label)}</b></td><td class="n">×${x.costMult}</td><td class="n">${x.heavy} mo</td><td>${esc(teamText('integrations', id))}</td><td>${esc(debtText(id))}</td><td>×${x.run}</td></tr>`).join('')}</tbody></table>
-    <p><b>About technical debt.</b> Code-only outsourcing is the cheapest and fastest way to get something live, but it arrives without documentation, tests or anyone who understands how it fits together. The first ${R.DEBT.free} points of debt do no harm. After that, every extra point makes all capabilities ${Math.round(R.DEBT.eff * 100)}% weaker, raises running costs by ${Math.round(R.DEBT.run * 100)}% and adds a ${Math.round(R.DEBT.incident * 100)}% monthly chance of a production incident that costs money and annoys a client. You can pay debt down, or have Quiet Harbor document and integrate it as part of their projects.</p>
+    <table class="mtable"><thead><tr><th>Option</th><th class="n">Fee</th><th class="n">Process build</th><th class="n">Platform build</th><th>Your team</th><th>Tech debt</th><th>Running cost</th></tr></thead><tbody>${Object.entries(R.MODELS).map(([id, x]) => `<tr><td><b>${esc(x.label)}</b></td><td class="n">×${x.costMult}</td><td class="n">${x.light ? x.light + ' mo' : 'not offered'}</td><td class="n">${x.heavy} mo</td><td>${esc(teamText('integrations', id))}</td><td>${esc(debtText(id))}</td><td>×${x.run}</td></tr>`).join('')}</tbody></table>
+    <p><b>About technical debt.</b> Code-only outsourcing is the cheapest and fastest way to get something live, but it arrives without documentation, tests or anyone who understands how it fits together. The first ${R.DEBT.free} points of debt do no harm. After that, every extra point makes all capabilities ${Math.round(R.DEBT.eff * 100)}% weaker, raises running costs by ${Math.round(R.DEBT.run * 100)}% and adds a ${Math.round(R.DEBT.incident * 100)}% monthly chance of a production incident that costs money and annoys a client. You can pay debt down, or have a Salesforce partner document and integrate it as part of their projects.</p>
+    <p><b>How long it takes.</b> Process work (Sales Cloud set-up, definitions, playbooks, renewals, adoption) is live after one month. Platform builds (MuleSoft, Data 360, Flow, scoring, Agentforce) take two months with a partner or in-house; code-only outsourcing does them in one, but cannot do process work at all.</p>
     <p>Tap the quay in the harbor, or the Revenue engine button, to open the tree. Each capability you build appears as a building on the quay.</p><p>Daniel</p>`;
   if (m.kind === 'client') {
     const a = S.world.accounts.find(x => x.id === m.acct) || { name: 'our company', sponsor: { wants: 'value' } };
@@ -1689,23 +1699,33 @@ function nodeState(id) {
   return R.canBuild(S, id).ok ? 'avail' : 'locked';
 }
 function openTree(id) { ui.treeSel = id || ui.treeSel || 'process'; ui.treeScrollTo = true; $('treeOverlay').hidden = false; renderTree(); }
+function synSets() {
+  const x = ui.synSel && R.SYNERGIES.find(q => q.id === ui.synSel); if (!x) return null;
+  const path = new Set(), walk = id => R.CAP[id].req.forEach(r => { if (!x.caps.includes(r) && !path.has(r)) { path.add(r); walk(r); } });
+  x.caps.forEach(walk);
+  return { syn: x, hit: new Set(x.caps), path };
+}
 function renderTree() {
   setTimeout(coach, 0);
-  const lines = [];
+  const lines = [], ss = synSets(), inSet = id => ss && (ss.hit.has(id) || ss.path.has(id));
   R.CAPS.forEach(c => c.req.forEach(r => {
     const a = nodePos(r), b = nodePos(c.id);
     const x1 = a.x + NODE.w, y1 = a.y + NODE.h / 2, x2 = b.x, y2 = b.y + NODE.h / 2, mx = (x1 + x2) / 2;
-    const on = R.capLive(S, r);
-    lines.push(`<path d="M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}" fill="none" stroke="${on ? '#0a78b8' : '#b8c7da'}" stroke-width="${on ? 3 : 2}"/>`);
+    const on = R.capLive(S, r), hl = ss && inSet(r) && inSet(c.id), dim = ss && !hl;
+    lines.push(`<path d="M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}" fill="none" stroke="${hl ? '#e0a43b' : on ? '#0a78b8' : '#b8c7da'}" stroke-width="${hl ? 4 : on ? 3 : 2}"${dim ? ' opacity=".35"' : ''}/>`);
   }));
   const tiers = [1, 2, 3, 4, 5].map(t => `<div class="tierLbl" style="left:${(t - 1) * NODE.cx}px">${t} · ${TIER_NAME[t]}</div>`).join('');
   const nodes = R.CAPS.map(c => {
     const p = nodePos(c.id), st = nodeState(c.id);
     const sub = st === 'live' ? 'Built' : st === 'building' ? (S.caps[c.id] ? `Ready after month ${S.caps[c.id].readyM}` : 'Starts this month') : st === 'locked' ? R.canBuild(S, c.id).why : `from ${k(Math.min(...Object.keys(R.MODELS).filter(m => R.modelOk(c.id, m)).map(m => R.buildCost(S, c.id, m))))}`;
-    return `<button class="node ${st} ${ui.treeSel === c.id ? 'on' : ''}" data-node="${c.id}" style="left:${p.x}px;top:${p.y}px"><b>${esc(c.name)}</b><small>${esc(sub)}</small></button>`;
+    const sc = !ss ? '' : ss.hit.has(c.id) ? ' synHit' : ss.path.has(c.id) ? ' synPath' : ' synDim';
+    return `<button class="node ${st} ${ui.treeSel === c.id ? 'on' : ''}${sc}" data-node="${c.id}" style="left:${p.x}px;top:${p.y}px"><b>${esc(c.name)}</b><small>${esc(sub)}</small></button>`;
   }).join('');
   $('treeCanvas').innerHTML = `<svg width="1230" height="560">${lines.join('')}</svg>${tiers}${nodes}`;
-  $('synList').innerHTML = R.SYNERGIES.map(x => { const n = x.caps.filter(c => R.capLive(S, c)).length, on = n === x.caps.length; return `<div class="syn ${on ? 'on' : ''}"><b>${on ? '★ ' : ''}${esc(x.name)}</b>${x.caps.map(c => (R.capLive(S, c) ? '✓ ' : '○ ') + esc(R.CAP[c].short)).join(' + ')}<br><span class="small">${esc(x.gives)}</span></div>`; }).join('');
+  $('synList').innerHTML = R.SYNERGIES.map(x => { const n = x.caps.filter(c => R.capLive(S, c)).length, on = n === x.caps.length; return `<button class="syn ${on ? 'on' : ''} ${ui.synSel === x.id ? 'pick' : ''}" data-syn="${x.id}" aria-pressed="${ui.synSel === x.id}"><b>${on ? '★ ' : ''}${esc(x.name)}</b>${x.caps.map(c => (R.capLive(S, c) ? '✓ ' : '○ ') + esc(R.CAP[c].short)).join(' + ')}<br><span class="small">${esc(x.gives)}</span></button>`; }).join('');
+  const sb = $('synBanner'); sb.hidden = !ss;
+  if (ss) { const need = [...ss.path].filter(id => !R.capLive(S, id)); sb.innerHTML = `<span><b>${esc(ss.syn.name)}</b>: ${[...ss.hit].map(id => esc(R.CAP[id].short)).join(' + ')}${need.length ? ` · needs first: ${need.map(id => esc(R.CAP[id].short)).join(', ')}` : ''}</span><button class="btn" data-syn="${ss.syn.id}">Clear</button>`; }
+  if (ui.synScroll && ss) { const ps = [...ss.hit, ...ss.path].map(nodePos), sc = document.querySelector('.treeScroll'); sc.scrollTo({ left: Math.max(0, Math.min(...ps.map(p => p.x)) - 40), top: Math.max(0, Math.min(...ps.map(p => p.y)) - 70), behavior: 'smooth' }); ui.synScroll = false; }
   if (ui.treeScrollTo) { const p = nodePos(ui.treeSel), sc = document.querySelector('.treeScroll'); sc.scrollLeft = Math.max(0, p.x - 40); sc.scrollTop = Math.max(0, p.y - 60); ui.treeScrollTo = false; }
   const spent = S.stats.spentBuild + R.committed(S);
   $('budgetbar').innerHTML = `<span>Budget left <b>${k(S.cash - R.committed(S))}</b></span><span>Spent on the engine <b>${k(spent)}</b></span><span>Whole tree <b>${k(R.TREE_COST)}</b></span>`;
@@ -1768,7 +1788,7 @@ function actIntro(n) {
   const a = R.ACTS[n - 1];
   S.actSeen = S.actSeen || []; S.actSeen.push(n);
   const intro = { 1: 'Eight clients, three people and an empty quay. Hold the base and start growing: revenue up 10%, and the clients you keep must earn back any you let go.', 2: 'The fires are under control. Now build the engine that lets a small team handle more clients than it could by hand.', 3: R.liveCaps(S).length >= 4 ? 'Your engine is running. Turn it into growth: expand healthy clients, win new ones and hit the board mandate.' : 'Six months left and a thin engine. Make every move count: expand healthy clients, win new ones and hit the board mandate.' }[n];
-  openModal(`<div class="label">Act ${n} of 3 · months ${a.from}–${a.to}</div><h2>${esc(a.name)}</h2><p>${esc(intro)}</p><div class="note"><b>Goal for this act</b><br>${esc(a.goal)}</div><p class="small">You get a grade at the end of the act. Grades don't end the game; the board mandate does.</p><button class="btn primary" id="closeModal">${n === 1 ? 'Start month 1' : 'Continue'}</button>`);
+  openModal(`<div class="label">Act ${n} of 3 · months ${a.from}–${a.to}</div><h2>${esc(a.name)}</h2><p>${esc(intro)}</p><div class="note"><b>Goal for this act</b><br>${esc(a.goal)}${n === 2 ? `<br><span class="small">Live now: ${R.liveCaps(S).length} of ${R.CAPS.length}${R.liveCaps(S).length ? ' (' + R.liveCaps(S).map(id => esc(R.CAP[id].short)).join(', ') + ')' : ''}.</span>` : ''}</div><p class="small">You get a grade at the end of the act. Grades don't end the game; the board mandate does.</p><button class="btn primary" id="closeModal">${n === 1 ? 'Start month 1' : 'Continue'}</button>`);
 }
 function maybeActIntro() {
   if (!S || S.over) return false;
@@ -1902,8 +1922,15 @@ function company() {
   h += `</div><div class="row" style="margin-top:12px"><button class="btn" id="hireBtn" ${S.hires >= 2 ? 'disabled' : ''}>Hire account manager · ${k(S.cfg.hireCost)}/mo</button>${S.hires ? `<button class="btn" id="releaseHire">Let one go · saves ${k(S.cfg.hireCost)}/mo</button>` : ''}<button class="btn" id="loanBtn" ${S.loan ? 'disabled' : ''}>${S.loan ? 'Board investment used' : `Ask the board for ${k(S.cfg.loan.amount)}`}</button></div><p class="small">A new hire adds one move a month, from two months after hiring. Your budget grows by about ${k(inflow)} a month, so a hire costs more than the whole monthly inflow.</p>`;
   $('companyCard').innerHTML = h;
 }
+function endLabels(ls, x, top, bot) {
+  const gap = 17, s = ls.slice().sort((a, b) => a.y - b.y);
+  s.forEach((l, i) => { l.y = Math.max(l.y, top, i ? s[i - 1].y + gap : top); });
+  for (let i = s.length - 1; i >= 0; i--) s[i].y = Math.min(s[i].y, i < s.length - 1 ? s[i + 1].y - gap : bot);
+  s.forEach((l, i) => { if (i && l.y < s[i - 1].y + gap) l.y = s[i - 1].y + gap; });
+  return s.map(l => `<text x="${x}" y="${l.y.toFixed(1)}" font-size="13" fill="${l.f}"${l.b ? ' font-weight="700"' : ''}>${l.t}</text>`).join('');
+}
 function chart(svg, hist, alt) {
-  const w = svg.clientWidth || 600, h = svg.clientHeight || 220, pad = { l: 54, r: 16, t: 14, b: 26 }, M = months();
+  const w = svg.clientWidth || 600, h = svg.clientHeight || 220, pad = { l: 54, r: 16, t: 18, b: 26 }, M = months();
   const vals = hist.flatMap(p => [p.mrr, p.ghost]).concat([target(), R.START_MRR]).concat(alt ? alt.map(p => p.mrr) : []);
   const lo = Math.min(...vals) * 0.9, hi = Math.max(...vals) * 1.05;
   const X = m => pad.l + m / M * (w - pad.l - pad.r), Y = v => pad.t + (1 - (v - lo) / (hi - lo)) * (h - pad.t - pad.b);
@@ -1914,10 +1941,10 @@ function chart(svg, hist, alt) {
     Array.from({ length: M / 3 + 1 }, (_, i) => `<text x="${X(i * 3)}" y="${h - 6}" text-anchor="middle" font-size="12" fill="#5a6f89">${i ? 'M' + i * 3 : 'Start'}</text>`).join('') +
     `<line x1="${pad.l}" x2="${w - pad.r}" y1="${Y(target())}" y2="${Y(target())}" stroke="#d9472f" stroke-width="2" stroke-dasharray="6 5"/>
     <path d="${line('ghost')}" fill="none" stroke="#8c9bb0" stroke-width="2.5" stroke-dasharray="3 4"/>
-    ${alt ? `<path d="${alt.map((p, i) => `${i ? 'L' : 'M'}${X(p.m).toFixed(1)},${Y(p.mrr).toFixed(1)}`).join('')}" fill="none" stroke="#2fb3a6" stroke-width="3.5" stroke-dasharray="8 5"/><text x="${Math.min(X(alt[alt.length - 1].m) + 8, w - 52)}" y="${Math.abs(Y(alt[alt.length - 1].mrr) - Y(last.mrr)) < 18 ? Y(alt[alt.length - 1].mrr) + (alt[alt.length - 1].mrr <= last.mrr ? 22 : -26) : Y(alt[alt.length - 1].mrr) - 10}" font-size="13" fill="#1d8a80" font-weight="700">${k(alt[alt.length - 1].mrr)}</text>` : ''}
+    ${alt ? `<path d="${alt.map((p, i) => `${i ? 'L' : 'M'}${X(p.m).toFixed(1)},${Y(p.mrr).toFixed(1)}`).join('')}" fill="none" stroke="#2fb3a6" stroke-width="3.5" stroke-dasharray="8 5"/>` : ''}
     <path d="${line('mrr')}" fill="none" stroke="#0a78b8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
     <circle cx="${X(last.m)}" cy="${Y(last.mrr)}" r="6" fill="#0a78b8"/>
-    ${hist.length > 1 ? `<text x="${Math.min(X(last.m) + 8, w - 52)}" y="${Y(last.mrr) - 10}" font-size="13" fill="#0c2340" font-weight="700">${k(last.mrr)}</text><text x="${Math.min(X(last.m) + 8, w - 52)}" y="${Y(last.ghost) + 18}" font-size="13" fill="#5a6f89">${k(last.ghost)}</text>` : ''}`;
+    ${hist.length > 1 ? endLabels([{ y: Y(last.mrr) - 10, t: k(last.mrr), f: '#0c2340', b: 1 }, { y: Y(last.ghost) + 18, t: k(last.ghost), f: '#5a6f89' }].concat(alt ? [{ y: Y(alt[alt.length - 1].mrr) - 10, t: k(alt[alt.length - 1].mrr), f: '#1d8a80', b: 1 }] : []), Math.min(X(last.m) + 8, w - 60), pad.t + 12, h - pad.b - 4) : ''}`;
 }
 function endbar() {
   const left = R.movesLeft(S), proj = S.moves.find(m => m.kind === 'build');
@@ -1974,7 +2001,7 @@ function monthReport(rep) {
   openModal(`<div class="label">Month ${rep.m} of ${months()}</div><h2>${title}</h2>${rep.synergies ? `<p class="pill warn" style="font-size:14px">Synergy unlocked: ${rep.synergies.map(id => esc(R.SYNERGIES.find(x => x.id === id).name)).join(', ')}</p>` : ''}
     <div class="big"><div><span class="small">Monthly revenue</span><b>${k(rep.after)}</b><span class="small">${Math.abs(d) < 500 ? 'no change' : (d > 0 ? '+' : '−') + k(Math.abs(d)) + ' this month'}</span></div><div><span class="small">Without an engine</span><b style="color:var(--ghost)">${k(rep.ghostAfter)}</b><span class="small">same moves</span></div><div><span class="small">Net revenue retention</span><b>${Math.round(R.nrr(S.world) * 100)}%</b><span class="small">target ${Math.round(S.cfg.nrrTarget * 100)}% · ${R.kept(S.world)}/8 clients</span></div></div>
     <div class="heads">${rep.headlines.length ? rep.headlines.map(x => `<div class="head ${x.kind}"><i></i><div>${esc(x.text)}</div></div>`).join('') : '<div class="head"><i></i><div>A quiet month. Ships kept drifting a little.</div></div>'}</div>
-    <p class="small">Budget: +${k(f.inflow)} in${f.run ? `, −${k(f.run)} engine running cost` : ''}${f.payroll ? `, −${k(f.payroll)} payroll` : ''}${f.loan ? `, −${k(f.loan)} board repayment` : ''}${f.bonus ? `, +${k(f.bonus)} board bonus for trusted forecasts` : ''}.</p>${extra}
+    <p class="small">Budget: +${k1(f.inflow)} in${f.run ? `, −${k1(f.run)} engine running cost` : ''}${f.payroll ? `, −${k1(f.payroll)} payroll` : ''}${f.loan ? `, −${k1(f.loan)} board repayment` : ''}${f.bonus ? `, +${k1(f.bonus)} board bonus for trusted forecasts` : ''}.</p>${extra}
     <div class="row" style="margin-top:16px"><button class="btn primary" id="closeModal">${S.over ? 'See your results' : `Plan month ${S.m}`}</button>${review ? `<button class="btn" id="readReview">New email from Alex Morgan</button>` : ''}${clientMail.length ? `<button class="btn" id="readClient" data-id="${clientMail[0].id}">New email from ${esc(clientMail[0].who.n)}</button>` : ''}</div>`);
 }
 
@@ -1995,6 +2022,7 @@ function finalScreen() {
     <h1>${esc(r.arche.name)}</h1><p class="verdict">${esc(r.arche.line)}</p>
     <div class="big"><div><span class="small">Revenue growth</span><b class="${r.growth >= S.cfg.growthTarget ? 'up' : 'down'}">${pct(r.growth)}</b><span class="small">target ${pct(S.cfg.growthTarget)}</span></div><div><span class="small">Net revenue retention</span><b class="${r.nrr >= S.cfg.nrrTarget ? 'up' : 'down'}">${Math.round(r.nrr * 100)}%</b><span class="small">target ${Math.round(S.cfg.nrrTarget * 100)}% · ${r.kept}/8 clients</span></div><div><span class="small">Engine built</span><b>${r.live.length}/${R.CAPS.length}</b><span class="small">${r.debt ? r.debt + ' debt pt' + (r.debt > 1 ? 's' : '') : 'no tech debt'}</span></div></div>
     <p class="bench">Better than ${benchPct(r.growth, BENCH.full)}% of ${BENCH.n.toLocaleString('en')} simulated players.</p>
+    ${ctaBlock(r, false)}
     ${S.acts && S.acts.length ? `<div class="acts">${R.ACTS.map(a => { const g = S.acts.find(x => x.n === a.n); return `<div><span class="small">Act ${a.n} · ${esc(a.name)}</span><b>${g ? g.grade : '—'}</b><span class="small">${g ? g.checks.filter(c => c.ok).length + ' of 2 goals' : 'not reached'}</span></div>`; }).join('')}</div>` : ''}
     <div class="card chart"><h3>Your ${months()} months</h3><div class="legend"><span><i style="background:var(--blue)"></i>You ${k(r.end)}</span><span><i style="background:var(--ghost)"></i>Same moves, no engine ${k(r.gEnd)}</span><span><i style="background:var(--coral)"></i>Target ${k(target())}</span><span id="wiLegend"></span></div><svg id="finalChart"></svg></div>
     ${ui.whatifs.length ? `<div class="card" style="margin-top:18px"><h3>What if you had decided differently?</h3><p class="small">The game replays your exact ${S.decisions.length} months, with the same emails, clients and dice, and changes one decision. Team time a change frees up goes to your weakest client.</p><div class="whatif" id="whatif">${ui.whatifs.slice(0, 5).map(w => `<button class="wi ${w.id === ui.wiSel ? 'on' : ''}" data-wi="${w.id}"><span><b>${esc(w.label)}</b><br><span class="small">${esc(w.note)} Result: ${k(w.end)} a month, ${Math.round(w.nrr * 100)}% NRR, ${w.kept}/8 clients${w.debt ? `, ${w.debt} debt pts` : ''}${w.fired ? ', dismissed by the board' : ''}.</span></span><b class="d ${w.delta >= 0 ? 'up' : 'down'}">${w.delta >= 0 ? '+' : '−'}${k(Math.abs(w.delta))}</b></button>`).join('')}</div>${ui.whatifs[0].delta <= 0 ? '<p class="small">None of these changes would have beaten your own choices.</p>' : ''}</div>` : ''}
@@ -2003,12 +2031,12 @@ function finalScreen() {
     <div class="dims">${r.dims.map(d => `<div class="dim ${gapIds.includes(d.id) ? 'gap' : ''}"><span>${d.label}</span><span class="bar"><i style="width:${Math.max(3, d.v)}%"></i></span><b>${Math.round(d.v)}</b></div>`).join('')}</div>
     <p class="small">The grey line replayed your exact moves without any capability: ${pct(r.ghostGrowth)} revenue and ${Math.round(r.ghostNrr * 100)}% net revenue retention.</p>
     <p class="small">Your tree: ${r.live.map(id => esc(R.CAP[id].short)).join(', ') || 'nothing built'}.</p>
-    <p class="small">Total cost of your engine: ${k(S.stats.spentBuild + S.stats.runPaid + S.stats.incidentCost + S.stats.paydown)} (fees ${k(S.stats.spentBuild)}, running ${k(S.stats.runPaid)}${S.stats.incidentCost ? `, incidents ${k(S.stats.incidentCost)} from ${S.stats.incidents} outage${S.stats.incidents > 1 ? 's' : ''}` : ''}${S.stats.paydown ? `, debt clean-up ${k(S.stats.paydown)}` : ''}). Built by: ${Object.entries(S.stats.byModel).map(([m, v]) => `${esc(R.MODELS[m].label)} ${v.n}`).join(', ') || 'nobody'}.</p>
+    <p class="small">Total cost of your engine: ${k(S.stats.spentBuild + S.stats.runPaid + S.stats.incidentCost + S.stats.paydown)} (fees ${k(S.stats.spentBuild)}, running ${k1(S.stats.runPaid)}${S.stats.incidentCost ? `, incidents ${k(S.stats.incidentCost)} from ${S.stats.incidents} outage${S.stats.incidents > 1 ? 's' : ''}` : ''}${S.stats.paydown ? `, debt clean-up ${k(S.stats.paydown)}` : ''}). Built by: ${Object.entries(S.stats.byModel).map(([m, v]) => `${esc(R.MODELS[m].label)} ${v.n}`).join(', ') || 'nobody'}.</p>
     <div class="row" style="margin-top:12px"><button class="btn primary" id="againBtn">Play again</button><button class="btn" id="sameBtn">Replay same game</button></div>
     ${shareRow()}
     ${thingsCard(r)}
   </div></div>
-  ${ctaBlock(r, false)}
+  ${ctaExtras(r)}
   <p class="small" style="margin-top:22px">Revenue Lab is a simplified simulation. All companies, figures and outcomes are fictional and are not forecasts or Quiet Harbor client results.</p>`;
   requestAnimationFrame(drawFinalChart);
   $('againBtn').onclick = () => startGame(S.mode, undefined, true);
@@ -2028,10 +2056,11 @@ function sprintScreen() {
     <p class="small">The engine you start in Act 1 pays off in Acts 2 and 3. The grey no-engine company makes your exact moves: ${k(gEnd)} a month against your ${k(r.end)} so far.</p>
     <p class="bench">Better than ${benchPct(r.growth, BENCH.m6)}% of ${BENCH.n.toLocaleString('en')} simulated players at month 6.</p>
     <p class="small">${a1.checks.map(c => `${c.ok ? '✓' : '✗'} ${esc(c.t)}`).join(' · ')}</p>
+    ${ctaBlock(r, true)}
     <div class="row" style="margin-top:14px"><button class="btn primary" id="continueBtn">Keep playing · Act 2: Build the engine</button><button class="btn" id="sprintAgain">Play the 6 months again</button></div>
     ${shareRow()}
   </div><div>${thingsCard(r)}</div></div>
-  ${ctaBlock(r, true)}
+  ${ctaExtras(r)}
   <p class="small" style="margin-top:22px">Revenue Lab is a simplified simulation. All companies, figures and outcomes are fictional and are not forecasts or Quiet Harbor client results.</p>`;
   $('continueBtn').onclick = () => { track('continue'); S.sprint = false; show('game'); scrollTo(0, 0); maybeActIntro(); };
   $('sprintAgain').onclick = () => startGame('quick', undefined, true, true);
@@ -2086,6 +2115,7 @@ document.addEventListener('click', e => {
   if (t.dataset.kind && !t.closest('#mailOverlay')) return select(t.dataset.kind, t.dataset.id);
   if (t.dataset.ev !== undefined) { R.chooseEvent(S, +t.dataset.ev); if (!$('mailOverlay').hidden) renderMail(); return render(); }
   if (t.dataset.advisor) { ui.advisor = true; if (!$('mailOverlay').hidden) renderMail(); return render(); }
+  if (t.dataset.syn) { ui.synSel = ui.synSel === t.dataset.syn ? null : t.dataset.syn; ui.synScroll = !!ui.synSel; return renderTree(); }
   if (t.dataset.node) { ui.treeSel = t.dataset.node; return renderTree(); }
   if (t.dataset.model) { ui.model = t.dataset.model; return treeDetail(); }
   if (t.id === 'startBuild') { const err = R.addMove(S, { kind: 'build', cap: ui.treeSel, model: ui.model }); if (err) toast(err); renderTree(); return render(); }
