@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Revenue Lab</title>
-<meta name="description" content="An 18-month revenue strategy game on the Salesforce stack. Keep your clients, win new ones and build the engine from Sales Cloud to Agentforce. About 6 minutes for a quick play.">
+<meta name="description" content="An 18-month revenue strategy game on the Salesforce stack. Keep your clients, win new ones and build the engine from Sales Cloud to Agentforce.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Revenue Lab">
 <meta property="og:title" content="Revenue Lab: can you grow revenue 65% in 18 months?">
-<meta property="og:description" content="A strategy game for revenue leaders. Keep your clients, win new ones and build your engine on Salesforce, from Sales Cloud to Agentforce. Quick play: 6 minutes.">
+<meta property="og:description" content="A strategy game for revenue leaders. Keep your clients, win new ones and build your engine on Salesforce, from Sales Cloud to Agentforce.">
 <meta property="og:url" content="https://cha-0-s.github.io/revenue-lab/">
 <meta property="og:image" content="https://cha-0-s.github.io/revenue-lab/og.png">
 <meta property="og:image:width" content="1200">
@@ -309,10 +309,8 @@ button.syn{text-align:left;color:inherit;font:inherit;font-size:13px;cursor:poin
     <h1>Revenue Lab</h1>
     <p>You are the new head of revenue. You have 18 months to grow monthly revenue by 65%, and the revenue from your eight existing clients must not shrink. Your team is three people. You have Salesforce, and almost nothing built on it: your revenue engine is an empty quay.</p>
     <div class="row">
-      <button class="btn primary" id="sprintBtn">Quick play · first 6 months · about 6 min</button>
-      <button class="btn" id="playBtn">Full game · 18 months · about 20 min</button>
+      <button class="btn primary" id="playBtn">Start the game</button>
     </div>
-    <p class="small" style="margin-top:8px">The quick play is Act 1 of the full game. When it ends you can keep going from where you are.</p>
     <div id="challengeBox"></div>
     <div id="resumeBox" style="margin-top:14px"></div>
     <p class="small" style="margin-top:22px">All companies and figures are fictional. Your game is saved in this browser only. We count anonymous plays without cookies or personal data.</p>
@@ -2148,8 +2146,7 @@ document.addEventListener('click', e => {
   }
   if (t.id === 'helpBtn') return help();
   if (t.id === 'playBtn') return startGame('quick');
-  if (t.id === 'sprintBtn') return startGame('quick', undefined, true, true);
-  if (t.id === 'chalBtn') { track('challenge_start'); return startGame('quick', CHAL.seed, false, CHAL.quick); }
+  if (t.id === 'chalBtn') { track('challenge_start'); return startGame('quick', CHAL.seed, false, false); }
   if (t.id === 'resumeBtn') return show('game');
 });
 $('clientOverlay').addEventListener('click', e => { if (e.target.id === 'clientOverlay') { closeClient(); render(); } });
@@ -2164,7 +2161,7 @@ ro.observe(document.body);
 function start(data) {
   $('splashHero').innerHTML = heroScene();
   if (FOR) $('forBox').innerHTML = `<div class="forlabel">Made for the revenue team at ${esc(FOR)}</div>`;
-  if (CHAL) $('challengeBox').innerHTML = `<div class="chall"><b>You have been challenged.</b><br>${CHAL.vs !== null ? `A colleague reached ${CHAL.vs >= 0 ? '+' : ''}${CHAL.vs}% revenue growth in this exact game` : 'A colleague sent you this exact game'}${CHAL.quick ? ' in the first 6 months' : ''}: same clients, same emails, same dice. Can you beat them?<div class="row" style="margin-top:10px"><button class="btn primary" id="chalBtn">Take the challenge</button></div></div>`;
+  if (CHAL) $('challengeBox').innerHTML = `<div class="chall"><b>You have been challenged.</b><br>${CHAL.vs !== null ? `A colleague reached ${CHAL.vs >= 0 ? '+' : ''}${CHAL.vs}% revenue growth in this exact game` : 'A colleague sent you this exact game'}${CHAL.quick ? ' after 6 months' : ''}: same clients, same emails, same dice. Can you beat them?<div class="row" style="margin-top:10px"><button class="btn primary" id="chalBtn">Take the challenge</button></div></div>`;
   track('open', false); if (FOR) track('open_for', false);
   const saved = (data && data.S) ? data : loadSaved();
   if (saved && saved.S && saved.S.v === 5) {
